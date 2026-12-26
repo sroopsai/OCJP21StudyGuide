@@ -1,4 +1,6 @@
 package ch07;
 
-public class Emperor {
+public final class Emperor extends Penguin {
+
+
 }

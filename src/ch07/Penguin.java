@@ -1,4 +1,4 @@
 package ch07;
 
-public class Penguin {
+public sealed class Penguin permits Emperor {
 }
