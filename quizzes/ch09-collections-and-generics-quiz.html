@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Chapter 9 Quiz — Collections and Generics (Interview Focus)</title>
   <style>
     :root {
@@ -234,6 +234,42 @@
     .summary.show { display: block; }
     .summary h2 { margin: 0 0 8px; }
     .summary p { margin: 0 0 14px; color: var(--muted); }
+
+    /* Mobile optimizations */
+    html { -webkit-text-size-adjust: 100%; }
+    body { overflow-x: clip; }
+    code { overflow-wrap: anywhere; word-break: break-word; }
+    .option {
+      overflow-wrap: anywhere;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 46px;
+    }
+    .option:active:not(:disabled) { transform: scale(0.99); }
+
+    @media (max-width: 640px) {
+      body { padding: 14px 12px calc(40px + env(safe-area-inset-bottom, 0px)); }
+      header { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 14px; }
+      header > div:last-child { width: 100%; }
+      header .btn { flex: 1 1 0; min-height: 42px; }
+      h1 { font-size: 1.38rem; }
+      .subtitle { font-size: 0.88rem; }
+      .stats {
+        top: 6px;
+        padding: 10px 12px;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .score-text { font-size: 0.86rem; }
+      .progress-wrap { flex: 1 1 100%; height: 7px; }
+      .question-card { padding: 15px 14px; margin-bottom: 12px; }
+      .q-header { flex-wrap: wrap; gap: 6px; }
+      .q-text { font-size: 0.98rem; margin-bottom: 10px; }
+      .options { gap: 8px; }
+      .option { padding: 11px 12px; font-size: 0.92rem; line-height: 1.45; }
+      .explanation { font-size: 0.88rem; padding: 9px 11px; }
+      .summary { padding: 16px 14px; }
+      .summary .btn { width: 100%; min-height: 44px; }
+    }
   </style>
 </head>
 <body>

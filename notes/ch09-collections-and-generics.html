@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Chapter 9: Collections and Generics — OCP Java 21 Notes</title>
   <style>
     :root {
@@ -469,17 +469,130 @@
       transform: translateY(-1px);
     }
 
+
+    /* Mobile-first enhancements */
+    html { -webkit-text-size-adjust: 100%; }
+    body { overflow-x: clip; }
+    code { overflow-wrap: anywhere; word-break: break-word; }
+    pre { -webkit-overflow-scrolling: touch; }
+    pre code { overflow-wrap: normal; word-break: normal; }
+    .table-wrap { -webkit-overflow-scrolling: touch; }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 10px 8px;
+    }
+    .sidebar-header .sidebar-title { margin: 0; }
+    .toc-toggle {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--link);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .toc-list { display: block; }
+
+    .mobile-fab {
+      display: none;
+      position: fixed;
+      right: 14px;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      z-index: 50;
+      gap: 8px;
+    }
+    .fab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(15, 23, 42, 0.9);
+      color: #f1f5f9;
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    [data-theme="light"] .fab-btn {
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      border-color: #cbd5e1;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.15);
+    }
+
     @media (max-width: 900px) {
       .layout {
         grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 16px 12px calc(76px + env(safe-area-inset-bottom, 0px));
       }
       .sidebar {
         position: static;
         max-height: none;
+        padding: 12px;
       }
+      .sidebar-header { margin: 0; }
+      .toc-toggle { display: inline-flex; }
+      .toc-list {
+        display: none;
+        margin-top: 10px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+        max-height: 55vh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .sidebar.open .toc-list { display: block; }
+      .toc-link { padding: 8px 10px; font-size: 0.9rem; min-height: 40px; }
+      .toc-h3 { padding-left: 24px; font-size: 0.85rem; }
+      .mobile-fab { display: flex; }
       .note-card {
-        padding: 18px 16px;
+        padding: 18px 14px;
+        border-radius: 14px;
       }
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 26px 16px 24px; }
+      .hero h1 { font-size: 1.65rem; }
+      .hero p { font-size: 0.94rem; }
+      .hero-actions { width: 100%; gap: 8px; }
+      .hero-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+        min-height: 42px;
+        padding: 8px 12px;
+        font-size: 0.85rem;
+      }
+      .sec-title { font-size: 1.24rem; flex-wrap: wrap; gap: 8px; scroll-margin-top: 14px; }
+      h3 { font-size: 1.05rem; scroll-margin-top: 14px; }
+      h4 { font-size: 0.95rem; }
+      p, li { font-size: 0.95rem; line-height: 1.58; }
+      ul, ol { padding-left: 18px; }
+      .code-wrap { margin: 10px 0 14px; border-radius: 10px; }
+      .code-bar { padding: 6px 10px; flex-wrap: wrap; }
+      .copy-btn { padding: 5px 12px; min-height: 32px; }
+      pre { padding: 12px; font-size: 0.79rem; line-height: 1.48; }
+      .table-wrap { margin: 12px 0 14px; border-radius: 10px; }
+      table { font-size: 0.82rem; }
+      thead th, tbody td { padding: 7px 10px; }
+      .callout { padding: 12px; gap: 10px; font-size: 0.92rem; }
+      .footer-nav { flex-direction: column; align-items: stretch; gap: 8px; }
+      .footer-nav > div { display: flex; flex-direction: column; gap: 8px; }
+      .nav-btn { width: 100%; justify-content: center; min-height: 44px; font-size: 0.9rem; }
     }
   </style>
 </head>
@@ -501,7 +614,11 @@
 
   <div class="layout">
     <aside class="sidebar">
-      <div class="sidebar-title">On This Page</div>
+      <div class="sidebar-header">
+        <div class="sidebar-title">On This Page</div>
+        <button class="toc-toggle" id="tocToggle" type="button" aria-expanded="false">Menu ▾</button>
+      </div>
+      <div class="toc-list">
       <a class="toc-link toc-h2" href="#1-common-collection-apis"><span class="toc-dot" style="background:#06b6d4"></span>1. Common Collection APIs</a>
       <a class="toc-link toc-h3" href="#generic-types-shorteners">Generic Types &amp; Shorteners</a>
       <a class="toc-link toc-h3" href="#core-collection-methods">Core Collection Methods</a>
@@ -527,6 +644,7 @@
       <a class="toc-link toc-h3" href="#putting-it-all-together">Putting It All Together</a>
       <a class="toc-link toc-h2" href="#10-quick-interview-takeaways"><span class="toc-dot" style="background:#f59e0b"></span>10. Quick Interview Takeaways</a>
       <a class="toc-link toc-h2" href="#11-hands-on-coding-tasks-src-ch09"><span class="toc-dot" style="background:#38bdf8"></span>11. Hands-on Coding Tasks</a>
+      </div>
     </aside>
 
     <main class="content">
@@ -1091,6 +1209,10 @@ void fourth(List&lt;? super B&gt; list) {}                                      
     </main>
   </div>
 
+  <div class="mobile-fab" aria-label="Quick navigation">
+    <button class="fab-btn" id="fabToc" type="button" aria-label="Open table of contents">☰ TOC</button>
+    <button class="fab-btn" id="fabTop" type="button" aria-label="Back to top">↑ Top</button>
+  </div>
   <script>
     // Theme toggle (persisted)
     const root = document.documentElement;
@@ -1152,6 +1274,39 @@ void fourth(List&lt;? super B&gt; list) {}                                      
     }
 
     document.querySelectorAll("code.language-java").forEach(highlightJavaBlock);
+
+    // Mobile collapsible TOC & floating quick actions
+    const sidebarEl = document.querySelector(".sidebar");
+    const tocToggleBtn = document.getElementById("tocToggle");
+    function setTocOpen(open) {
+      if (!sidebarEl || !tocToggleBtn) return;
+      sidebarEl.classList.toggle("open", open);
+      tocToggleBtn.setAttribute("aria-expanded", String(open));
+      tocToggleBtn.textContent = open ? "Hide ▴" : "Menu ▾";
+    }
+    if (tocToggleBtn) {
+      tocToggleBtn.addEventListener("click", () => {
+        setTocOpen(!sidebarEl.classList.contains("open"));
+      });
+    }
+    document.querySelectorAll(".toc-link").forEach(link => {
+      link.addEventListener("click", () => {
+        if (window.innerWidth <= 900) setTocOpen(false);
+      });
+    });
+    const fabToc = document.getElementById("fabToc");
+    const fabTop = document.getElementById("fabTop");
+    if (fabToc) {
+      fabToc.addEventListener("click", () => {
+        setTocOpen(true);
+        sidebarEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+    if (fabTop) {
+      fabTop.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
 
     // Scroll spy for sidebar TOC
     const tocLinks = [...document.querySelectorAll(".toc-link")];

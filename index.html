@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>OCP Java SE 21 Study Guide — Notes &amp; Quizzes</title>
   <style>
     :root {
@@ -262,6 +262,25 @@
 
     footer a:hover {
       text-decoration: underline;
+    }
+
+    /* Mobile optimizations */
+    html { -webkit-text-size-adjust: 100%; }
+    body { overflow-x: clip; }
+    .btn, .hero-btn { -webkit-tap-highlight-color: transparent; }
+
+    @media (max-width: 640px) {
+      .hero { padding: 28px 16px 24px; }
+      .hero h1 { font-size: 1.7rem; }
+      .hero p { font-size: 0.95rem; }
+      .hero-actions { width: 100%; gap: 8px; }
+      .hero-btn { flex: 1 1 auto; justify-content: center; min-height: 42px; font-size: 0.86rem; }
+      main { padding: 22px 14px 40px; }
+      .grid { grid-template-columns: 1fr; gap: 14px; }
+      .chapter-card { padding: 18px 16px; border-radius: 14px; }
+      .card-actions { gap: 8px; }
+      .btn { flex: 1 1 auto; min-height: 42px; padding: 9px 12px; font-size: 0.88rem; }
+      footer { padding: 0 14px calc(32px + env(safe-area-inset-bottom, 0px)); flex-direction: column; align-items: center; text-align: center; }
     }
   </style>
 </head>
