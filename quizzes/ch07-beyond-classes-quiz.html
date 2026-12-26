@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 7 Quiz — Beyond Classes (Interview Focus)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #25334a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #a78bfa;
+      --accent-soft: rgba(167, 139, 250, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.15);
+      --bad: #ef4444;
+      --bad-soft: rgba(239, 68, 68, 0.15);
+      --border: #334155;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 24px 16px 64px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .stats {
+      position: sticky;
+      top: 10px;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .progress-wrap {
+      flex: 1 1 220px;
+      height: 8px;
+      background: #0b1220;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #8b5cf6, #ec4899, #f59e0b);
+      transition: width 0.25s ease;
+    }
+
+    .score-text {
+      font-weight: 600;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--card-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #ede9fe;
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .q-num {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .q-tag {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: rgba(148, 163, 184, 0.12);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .q-text {
+      margin: 0 0 12px;
+      font-size: 1.04rem;
+      font-weight: 500;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92em;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 2px 5px;
+      border-radius: 5px;
+      color: #ddd6fe;
+    }
+
+    .options {
+      display: grid;
+      gap: 8px;
+    }
+
+    .option {
+      width: 100%;
+      text-align: left;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .option:hover:not(:disabled) {
+      background: var(--card-hover);
+      border-color: var(--accent);
+    }
+
+    .option:disabled {
+      cursor: default;
+    }
+
+    .option.correct {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: #dcfce7;
+    }
+
+    .option.wrong {
+      background: var(--bad-soft);
+      border-color: var(--bad);
+      color: #fee2e2;
+    }
+
+    .explanation {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      border-left: 3px solid var(--accent);
+      background: rgba(15, 23, 42, 0.65);
+      color: #e2e8f0;
+    }
+
+    .explanation.show { display: block; }
+    .explanation.ok { border-left-color: var(--ok); }
+    .explanation.bad { border-left-color: var(--bad); }
+
+    .summary {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .summary.show { display: block; }
+    .summary h2 { margin: 0 0 8px; }
+    .summary p { margin: 0 0 14px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Chapter 7: Beyond Classes</h1>
+        <p class="subtitle">15 easy, interview-focused questions — Interfaces, Enums, Sealed Classes, Records, Nested Classes &amp; Polymorphism</p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="shuffleBtn" type="button">Shuffle</button>
+        <button class="btn btn-primary" id="resetBtn" type="button">Retry Quiz</button>
+      </div>
+    </header>
+
+    <div class="stats">
+      <div class="score-text" id="scoreText">Score: 0 / 0 (0 / 15 answered)</div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    </div>
+
+    <main id="quiz"></main>
+
+    <section class="summary" id="summary">
+      <h2 id="summaryTitle"></h2>
+      <p id="summaryMsg"></p>
+      <button class="btn btn-primary" id="summaryRetryBtn" type="button">Try Again</button>
+    </section>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        tag: "Interfaces",
+        q: "What is a major capability that <strong>interfaces</strong> give you compared to abstract classes?",
+        options: [
+          "A class can implement multiple interfaces, whereas it can extend only one class.",
+          "Interfaces can define constructors.",
+          "Interfaces can hold mutable instance fields.",
+          "Interfaces can be instantiated directly with <code>new</code>."
+        ],
+        answer: 0,
+        explain: "Because Java only allows single class inheritance, interfaces are the primary way to share contracts across unrelated class hierarchies."
+      },
+      {
+        tag: "Interfaces",
+        q: "What implicit modifiers does Java add to a variable declared inside an interface (e.g., <code>int MAX = 10;</code>)?",
+        options: [
+          "<code>private final</code>",
+          "<code>protected static</code>",
+          "<code>public static final</code>",
+          "No modifiers are added."
+        ],
+        answer: 2,
+        explain: "All variables in an interface are constants: implicitly <code>public</code>, <code>static</code>, and <code>final</code>."
+      },
+      {
+        tag: "Interfaces",
+        q: "Why were <code>default</code> methods added to Java interfaces?",
+        options: [
+          "To make interfaces run faster than classes.",
+          "To allow adding new methods to existing interfaces without breaking older implementing classes (backward compatibility).",
+          "To replace all abstract methods.",
+          "To allow private constructors inside interfaces."
+        ],
+        answer: 1,
+        explain: "If a class inherits two conflicting <code>default</code> methods, it must override the method (and can call a specific one using <code>InterfaceName.super.method()</code>)."
+      },
+      {
+        tag: "Interfaces",
+        q: "How do you call a <code>static</code> method defined in an interface named <code>Hop</code>?",
+        options: [
+          "<code>Hop.getJumpHeight()</code>",
+          "<code>new Bunny().getJumpHeight()</code> (assuming <code>Bunny implements Hop</code>)",
+          "<code>getJumpHeight()</code> directly inside <code>Bunny</code>",
+          "<code>Hop.super.getJumpHeight()</code>"
+        ],
+        answer: 0,
+        explain: "Static interface methods are <strong>not inherited</strong> by implementing classes—you must always call them using the interface name."
+      },
+      {
+        tag: "Interfaces",
+        q: "Why do Java interfaces support <code>private</code> and <code>private static</code> methods?",
+        options: [
+          "So subclasses can override them secretly.",
+          "To share helper logic inside the interface without exposing it as part of the public API.",
+          "To make implementing classes immutable.",
+          "To replace <code>default</code> methods."
+        ],
+        answer: 1,
+        explain: "Private helper methods keep interfaces DRY (don't repeat yourself) while maintaining clean encapsulation."
+      },
+      {
+        tag: "Enums",
+        q: "Why is an <code>enum</code> preferred over <code>String</code> or <code>int</code> constants for a fixed set of values like seasons?",
+        options: [
+          "Enums provide compile-time type safety and prevent invalid values.",
+          "Enums allow adding new values dynamically at runtime.",
+          "Enums can extend other classes.",
+          "Enums use less memory than a single <code>boolean</code>."
+        ],
+        answer: 0,
+        explain: "With an <code>enum</code>, only declared constants are accepted, and you can safely compare values with <code>==</code>."
+      },
+      {
+        tag: "Enums",
+        q: "Which enum method returns an array of all declared enum constants in declaration order?",
+        options: [
+          "<code>list()</code>",
+          "<code>values()</code>",
+          "<code>valueOf()</code>",
+          "<code>ordinal()</code>"
+        ],
+        answer: 1,
+        explain: "<code>values()</code> returns all constants as an array; <code>valueOf(String)</code> looks up one constant by exact name; <code>name()</code> and <code>ordinal()</code> inspect a single constant."
+      },
+      {
+        tag: "Sealed Classes",
+        q: "Every direct subclass of a <code>sealed</code> class must be declared with which one of these three modifiers?",
+        options: [
+          "<code>public</code>, <code>private</code>, or <code>protected</code>",
+          "<code>final</code>, <code>sealed</code>, or <code>non-sealed</code>",
+          "<code>abstract</code>, <code>static</code>, or <code>default</code>",
+          "<code>record</code>, <code>enum</code>, or <code>interface</code>"
+        ],
+        answer: 1,
+        explain: "A sealed class explicitly controls its hierarchy: each direct subclass must close the hierarchy (<code>final</code>), keep restricting it (<code>sealed</code>), or reopen it (<code>non-sealed</code>)."
+      },
+      {
+        tag: "Records",
+        q: "What does the Java compiler automatically generate for a <code>record Crane(int numberEggs, String name) {}</code>?",
+        options: [
+          "Getters (<code>getName()</code>), setters (<code>setName()</code>), and a no-arg constructor",
+          "A canonical constructor, field accessors (<code>numberEggs()</code>, <code>name()</code>), <code>equals()</code>, <code>hashCode()</code>, and <code>toString()</code>",
+          "Only private fields",
+          "A mutable <code>ArrayList</code> backing store"
+        ],
+        answer: 1,
+        explain: "Records remove boilerplate for immutable data carriers—and accessors use the field name directly with no <code>get</code>/<code>is</code> prefix."
+      },
+      {
+        tag: "Records",
+        q: "Which statement about Java <code>record</code>s is true?",
+        options: [
+          "A record can extend another class.",
+          "A record is implicitly <code>final</code> and its fields are immutable (no setters).",
+          "You can add extra instance fields inside a record body.",
+          "Records cannot implement interfaces."
+        ],
+        answer: 1,
+        explain: "Records are implicitly <code>final</code> and cannot extend classes or declare extra instance fields—though they can implement interfaces and define static fields/methods."
+      },
+      {
+        tag: "Records",
+        q: "What is a <strong>compact constructor</strong> in a record best used for?",
+        options: [
+          "Mutating fields after object creation",
+          "Concise validation and normalizing constructor parameters without repeating parameter lists or <code>this.x = x;</code> assignments",
+          "Calling <code>super()</code> on a parent class",
+          "Creating a mutable subclass"
+        ],
+        answer: 1,
+        explain: "A compact constructor omits parentheses (<code>public Crane { ... }</code>), lets you validate or transform parameters, and automatically assigns all fields afterward."
+      },
+      {
+        tag: "Pattern Matching",
+        q: "What does Java 21's <strong>record pattern matching</strong> let you do in <code>if (obj instanceof Point(int x, int y))</code>?",
+        options: [
+          "Automatically convert <code>obj</code> into JSON.",
+          "Check the type and deconstruct the record's fields directly into local variables <code>x</code> and <code>y</code>.",
+          "Mutate the record's fields inside the <code>if</code> block.",
+          "Ignore all fields of the record."
+        ],
+        answer: 1,
+        explain: "Record patterns eliminate boilerplate accessor calls in both <code>instanceof</code> and <code>switch</code>, and can even be nested for records inside records."
+      },
+      {
+        tag: "Nested Classes",
+        q: "What is the key difference between an <strong>inner class</strong> and a <strong><code>static</code> nested class</strong>?",
+        options: [
+          "An inner class needs an instance of the outer class and can access outer instance members; a <code>static</code> nested class does not.",
+          "A <code>static</code> nested class cannot have constructors.",
+          "An inner class cannot be <code>private</code>.",
+          "There is no difference."
+        ],
+        answer: 0,
+        explain: "If your nested class doesn't need access to the outer object's instance state, prefer making it <code>static</code> (nested records are already implicitly <code>static</code>)."
+      },
+      {
+        tag: "Polymorphism",
+        q: "In Java polymorphism, what does the <strong>reference type</strong> control vs. the <strong>runtime object type</strong>?",
+        options: [
+          "Reference type picks which members are accessible (and hidden members); runtime object type picks which <strong>overridden</strong> method runs.",
+          "Reference type picks the overridden method; object type hides fields.",
+          "Both always refer to the exact same class.",
+          "Runtime object type is ignored by the JVM."
+        ],
+        answer: 0,
+        explain: "Remember: <em>object in memory</em> = what exists &amp; which overridden method runs; <em>reference type</em> = what the compiler lets you call."
+      },
+      {
+        tag: "Casting",
+        q: "Why should you use <code>if (animal instanceof Dog d)</code> instead of blindly casting <code>(Dog) animal</code>?",
+        options: [
+          "To prevent a <code>ClassCastException</code> at runtime if <code>animal</code> isn't actually a <code>Dog</code>.",
+          "Because casting without <code>instanceof</code> never compiles.",
+          "To convert a primitive <code>int</code> to a <code>Dog</code>.",
+          "To make <code>Dog</code> immutable."
+        ],
+        answer: 0,
+        explain: "Downcasting to an incompatible type compiles when types are related, but throws <code>ClassCastException</code> at runtime. Pattern matching with <code>instanceof</code> checks and binds safely in one step."
+      }
+    ];
+
+    let order = QUESTIONS.map((_, i) => i);
+    let answered = 0;
+    let score = 0;
+
+    const quizEl = document.getElementById("quiz");
+    const scoreTextEl = document.getElementById("scoreText");
+    const progressBarEl = document.getElementById("progressBar");
+    const summaryEl = document.getElementById("summary");
+    const summaryTitleEl = document.getElementById("summaryTitle");
+    const summaryMsgEl = document.getElementById("summaryMsg");
+
+    function updateStats() {
+      scoreTextEl.textContent = `Score: ${score} / ${answered} (${answered} / ${QUESTIONS.length} answered)`;
+      progressBarEl.style.width = `${(answered / QUESTIONS.length) * 100}%`;
+
+      if (answered === QUESTIONS.length) {
+        const pct = Math.round((score / QUESTIONS.length) * 100);
+        summaryTitleEl.textContent = `Finished! You scored ${score} / ${QUESTIONS.length} (${pct}%)`;
+        summaryMsgEl.textContent =
+          pct >= 85
+            ? "Fantastic command of modern Java — interfaces, sealed types, records, pattern matching & polymorphism!"
+            : pct >= 60
+              ? "Nice work! Check the explanations above and retry to lock in the rest."
+              : "Review the colorful Chapter 7 HTML notes, then give it another go.";
+        summaryEl.classList.add("show");
+      } else {
+        summaryEl.classList.remove("show");
+      }
+    }
+
+    function renderQuiz() {
+      answered = 0;
+      score = 0;
+      quizEl.innerHTML = "";
+      updateStats();
+
+      order.forEach((qIndex, displayIdx) => {
+        const item = QUESTIONS[qIndex];
+        const card = document.createElement("article");
+        card.className = "question-card";
+
+        card.innerHTML = `
+          <div class="q-header">
+            <span class="q-num">Question ${displayIdx + 1} of ${QUESTIONS.length}</span>
+            <span class="q-tag">${item.tag}</span>
+          </div>
+          <p class="q-text">${item.q}</p>
+          <div class="options"></div>
+          <div class="explanation"></div>
+        `;
+
+        const optionsWrap = card.querySelector(".options");
+        const expEl = card.querySelector(".explanation");
+
+        item.options.forEach((optHtml, optIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option";
+          btn.innerHTML = optHtml;
+          btn.addEventListener("click", () => {
+            if (optionsWrap.dataset.locked === "true") return;
+            optionsWrap.dataset.locked = "true";
+            answered++;
+
+            const allBtns = optionsWrap.querySelectorAll(".option");
+            allBtns.forEach((b, idx) => {
+              b.disabled = true;
+              if (idx === item.answer) b.classList.add("correct");
+            });
+
+            if (optIdx === item.answer) {
+              score++;
+              expEl.className = "explanation show ok";
+              expEl.innerHTML = `<strong>Correct!</strong> ${item.explain}`;
+            } else {
+              btn.classList.add("wrong");
+              expEl.className = "explanation show bad";
+              expEl.innerHTML = `<strong>Not quite.</strong> ${item.explain}`;
+            }
+
+            updateStats();
+          });
+          optionsWrap.appendChild(btn);
+        });
+
+        quizEl.appendChild(card);
+      });
+    }
+
+    function shuffleQuestions() {
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("shuffleBtn").addEventListener("click", shuffleQuestions);
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      order = QUESTIONS.map((_, i) => i);
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.getElementById("summaryRetryBtn").addEventListener("click", () => {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuiz();
+  </script>
+</body>
+</html>

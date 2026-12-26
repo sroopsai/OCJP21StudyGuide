@@ -1,0 +1,2553 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 4: Core APIs — OCP Java 21 Notes</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-elev: #121a30;
+      --card: #161f38;
+      --code-bg: #0d1326;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --border: #263354;
+      --link: #38bdf8;
+      --inline-code-bg: rgba(56, 189, 248, 0.14);
+      --inline-code-fg: #7dd3fc;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+      /* Syntax highlighting (dark) */
+      --tok-kw: #c084fc;
+      --tok-type: #38bdf8;
+      --tok-str: #34d399;
+      --tok-num: #fbbf24;
+      --tok-cmt: #64748b;
+      --tok-ln: #475569;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --code-bg: #0f172a;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --link: #0284c7;
+      --inline-code-bg: #e0f2fe;
+      --inline-code-fg: #0369a1;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 450px at 10% -5%, rgba(99, 102, 241, 0.16), transparent 60%),
+        radial-gradient(700px 400px at 90% 5%, rgba(6, 182, 212, 0.14), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.62;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #06b6d4 0%, #6366f1 52%, #ec4899 100%);
+      color: #fff;
+      padding: 40px 24px 36px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+    }
+
+    .hero-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(1.9rem, 4vw, 2.7rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      max-width: 680px;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 1.02rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: #fff;
+      background: rgba(15, 23, 42, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .hero-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(15, 23, 42, 0.48);
+    }
+
+    .hero-btn-solid {
+      background: #fff;
+      color: #0f172a;
+      border-color: #fff;
+    }
+
+    .hero-btn-solid:hover {
+      background: #f1f5f9;
+    }
+
+    .layout {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 26px 20px 64px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 18px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 14px;
+      max-height: calc(100vh - 36px);
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 10px 8px;
+    }
+
+    .toc-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.87rem;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .toc-link:hover,
+    .toc-link.active {
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .toc-h2 {
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .toc-h3 {
+      padding-left: 22px;
+      font-size: 0.82rem;
+    }
+
+    .toc-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .content {
+      min-width: 0;
+      display: grid;
+      gap: 20px;
+    }
+
+    .note-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid #38bdf8;
+    }
+
+    .accent-cyan { border-top-color: #06b6d4; }
+    .accent-violet { border-top-color: #8b5cf6; }
+    .accent-emerald { border-top-color: #10b981; }
+    .accent-amber { border-top-color: #f59e0b; }
+    .accent-rose { border-top-color: #f43f5e; }
+    .accent-sky { border-top-color: #38bdf8; }
+
+    .sec-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 14px;
+      font-size: 1.45rem;
+      letter-spacing: -0.015em;
+      scroll-margin-top: 20px;
+    }
+
+    .sec-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 1.15rem;
+      color: var(--text);
+      padding-bottom: 5px;
+      border-bottom: 1px dashed var(--border);
+      scroll-margin-top: 20px;
+    }
+
+    h4 {
+      margin: 18px 0 8px;
+      font-size: 1rem;
+      color: var(--link);
+    }
+
+    p { margin: 10px 0; }
+    ul, ol { margin: 10px 0; padding-left: 22px; }
+    li { margin: 4px 0; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--inline-code-bg);
+      color: var(--inline-code-fg);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .inline-link {
+      color: var(--link);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px dotted var(--link);
+    }
+
+    .inline-link:hover { opacity: 0.85; }
+
+    .code-wrap {
+      margin: 12px 0 16px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--code-bg);
+      border: 1px solid #263354;
+    }
+
+    .code-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      background: rgba(30, 41, 59, 0.85);
+      border-bottom: 1px solid #263354;
+      gap: 8px;
+    }
+
+    .code-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .code-lang {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+    }
+
+    .code-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-err {
+      background: rgba(244, 63, 94, 0.22);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.5);
+    }
+
+    .badge-warn {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+    }
+
+    .copy-btn {
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.52;
+      color: #e2e8f0;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      border-radius: 0;
+      font-size: inherit;
+    }
+
+    .tok-kw { color: var(--tok-kw); font-weight: 600; }
+    .tok-type { color: var(--tok-type); }
+    .tok-str { color: var(--tok-str); }
+    .tok-num { color: var(--tok-num); }
+    .tok-cmt { color: var(--tok-cmt); font-style: italic; }
+    .tok-ln { color: var(--tok-ln); user-select: none; }
+    .tok-ln .tok-num { color: var(--tok-ln); }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 10px 14px;
+      background: linear-gradient(90deg, rgba(99, 102, 241, 0.25), rgba(6, 182, 212, 0.22));
+      color: var(--text);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: rgba(148, 163, 184, 0.05);
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    .callout {
+      display: flex;
+      gap: 12px;
+      margin: 14px 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border-left: 4px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.09);
+    }
+
+    .callout-real {
+      border-left-color: #a855f7;
+      background: rgba(168, 85, 247, 0.1);
+    }
+
+    .callout-warn {
+      border-left-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .callout-tip {
+      border-left-color: #10b981;
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .callout-icon {
+      font-size: 1.25rem;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+
+    .callout-body p:first-child { margin-top: 0; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body ul { margin: 6px 0 0; }
+
+    .footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--link);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+        max-height: none;
+      }
+      .note-card {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <span class="hero-pill">OCP Java SE 21 &bull; Chapter 4</span>
+        <h1>Core APIs</h1>
+        <p>Strings, StringBuilder, Equality & String Pool, Arrays, Math / BigDecimal & Date-Time API</p>
+      </div>
+      <div class="hero-actions">
+        <a class="hero-btn hero-btn-solid" href="../quizzes/ch04-core-apis-quiz.html">Take 15-Q Quiz</a>
+        <a class="hero-btn" href="../src/ch04/">Coding Tasks</a>
+        <button class="hero-btn" id="themeToggle" type="button">Light Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-title">On This Page</div>
+      <a class="toc-link toc-h2" href="#1-creating-and-manipulating-strings"><span class="toc-dot" style="background:#06b6d4"></span>1. Creating and Manipulating Strings</a>
+<a class="toc-link toc-h3" href="#concatenating">Concatenating</a>
+<a class="toc-link toc-h3" href="#important-string-methods">Important String Methods</a>
+<a class="toc-link toc-h2" href="#2-using-the-stringbuilder-class"><span class="toc-dot" style="background:#8b5cf6"></span>2. Using the StringBuilder Class</a>
+<a class="toc-link toc-h3" href="#mutability-and-chaining">Mutability and Chaining</a>
+<a class="toc-link toc-h3" href="#creating-a-stringbuilder">Creating a StringBuilder</a>
+<a class="toc-link toc-h3" href="#important-stringbuilder-methods">Important StringBuilder Methods</a>
+<a class="toc-link toc-h2" href="#3-understanding-equality"><span class="toc-dot" style="background:#10b981"></span>3. Understanding Equality</a>
+<a class="toc-link toc-h3" href="#comparing-equals-and">Comparing equals() and ==</a>
+<a class="toc-link toc-h3" href="#the-string-pool">The String Pool</a>
+<a class="toc-link toc-h2" href="#4-understanding-arrays"><span class="toc-dot" style="background:#f59e0b"></span>4. Understanding Arrays</a>
+<a class="toc-link toc-h3" href="#creating-an-array-of-primitives">Creating an Array of Primitives</a>
+<a class="toc-link toc-h3" href="#creating-an-array-with-reference-variables">Creating an Array with Reference Variables</a>
+<a class="toc-link toc-h3" href="#using-an-array">Using an Array</a>
+<a class="toc-link toc-h3" href="#sorting">Sorting</a>
+<a class="toc-link toc-h3" href="#searching">Searching</a>
+<a class="toc-link toc-h3" href="#comparing">Comparing</a>
+<a class="toc-link toc-h3" href="#varargs">Varargs</a>
+<a class="toc-link toc-h3" href="#arrays-of-arrays-multidimensional-jagged">Arrays of Arrays (Multidimensional / Jagged)</a>
+<a class="toc-link toc-h2" href="#5-calculating-with-math-apis"><span class="toc-dot" style="background:#f43f5e"></span>5. Calculating with Math APIs</a>
+<a class="toc-link toc-h3" href="#math-min-and-math-max">Math.min() and Math.max()</a>
+<a class="toc-link toc-h3" href="#math-round">Math.round()</a>
+<a class="toc-link toc-h3" href="#math-ceil-and-math-floor">Math.ceil() and Math.floor()</a>
+<a class="toc-link toc-h3" href="#math-pow">Math.pow()</a>
+<a class="toc-link toc-h3" href="#math-random">Math.random()</a>
+<a class="toc-link toc-h3" href="#biginteger-and-bigdecimal">BigInteger and BigDecimal</a>
+<a class="toc-link toc-h2" href="#6-working-with-dates-and-times-java-time"><span class="toc-dot" style="background:#38bdf8"></span>6. Working with Dates and Times (java.time)</a>
+<a class="toc-link toc-h3" href="#creating-dates-and-times">Creating Dates and Times</a>
+<a class="toc-link toc-h3" href="#manipulating-dates-and-times">Manipulating Dates and Times</a>
+<a class="toc-link toc-h3" href="#working-with-period">Working with Period</a>
+<a class="toc-link toc-h3" href="#working-with-duration-and-chronounit">Working with Duration and ChronoUnit</a>
+<a class="toc-link toc-h3" href="#period-vs-duration">Period vs. Duration</a>
+<a class="toc-link toc-h3" href="#working-with-instant">Working with Instant</a>
+<a class="toc-link toc-h3" href="#daylight-saving-time-u-s">Daylight Saving Time (U.S.)</a>
+<a class="toc-link toc-h2" href="#7-quick-interview-takeaways"><span class="toc-dot" style="background:#06b6d4"></span>7. Quick Interview Takeaways</a>
+<a class="toc-link toc-h2" href="#8-hands-on-coding-tasks-src-ch04"><span class="toc-dot" style="background:#8b5cf6"></span>8. Hands-on Coding Tasks (src/ch04/)</a>
+    </aside>
+
+    <main class="content">
+      <section class="note-card accent-cyan" id="1-creating-and-manipulating-strings">
+<h2 class="sec-title"><span class="sec-dot" style="background:#06b6d4"></span>1. Creating and Manipulating Strings</h2>
+<ul><li>A <code>String</code> is an <strong>immutable</strong> sequence of characters implementing <code>CharSequence</code>.</li><li>It doesn&#x27;t require <code>new</code>, and text blocks are another way to create a <code>String</code>.</li></ul>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">String name = &quot;Fluffy&quot;;</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">String name = &quot;Fluffy&quot;;
+String name = new String(&quot;Fluffy&quot;);</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">String name = &quot;&quot;&quot;
+               Fluffy&quot;&quot;&quot;;</code></pre>
+</div>
+<h3 id="concatenating">Concatenating</h3>
+<p>Three rules for <code>+</code>:</p>
+<ol><li>If both operands are numeric → <strong>numeric addition</strong>.</li><li>If either operand is a <code>String</code> → <strong>concatenation</strong>.</li><li>Evaluated <strong>left to right</strong>.</li></ol>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">System.out.println(1 + 2);           // 3
+System.out.println(&quot;a&quot; + &quot;b&quot;);       // ab
+System.out.println(&quot;a&quot; + &quot;b&quot; + 3);   // ab3
+System.out.println(1 + 2 + &quot;c&quot;);     // 3c
+System.out.println(&quot;c&quot; + 1 + 2);     // c12
+System.out.println(&quot;c&quot; + null);      // cnull</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">int three = 3;
+String four = &quot;4&quot;;
+System.out.println(1 + 2 + three + four);</code></pre>
+</div>
+<p>Output: <code>64</code> (<code>1 + 2 = 3</code>, <code>3 + 3 = 6</code>, <code>6 + &quot;4&quot; = &quot;64&quot;</code>).</p>
+<p>Compound assignment (<code>+=</code>) works the same as <code>s = s + ...</code>:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">4: var s = &quot;1&quot;;                // s currently holds &quot;1&quot;
+5: s += &quot;2&quot;;                   // s currently holds &quot;12&quot;
+6: s += 3;                     // s currently holds &quot;123&quot;
+7: System.out.println(s);      // 123</code></pre>
+</div>
+<h3 id="important-string-methods">Important <code>String</code> Methods</h3>
+<p>Indexes are <strong>0-based</strong>. For <code>&quot;animals&quot;</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Index</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody><tr><td>Char</td><td><code>a</code></td><td><code>n</code></td><td><code>i</code></td><td><code>m</code></td><td><code>a</code></td><td><code>l</code></td><td><code>s</code></td></tr></tbody></table></div>
+<p>Because <code>String</code> is <strong>immutable</strong>, every method returns a new <code>String</code> rather than modifying the original.</p>
+<h4>Determining the Length</h4>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public int length()</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var name = &quot;animals&quot;;
+System.out.println(name.length());  // 7</code></pre>
+</div>
+<h4>Getting a Single Character</h4>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public char charAt(int index)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var name = &quot;animals&quot;;
+System.out.println(name.charAt(0));  // a
+System.out.println(name.charAt(6));  // s
+System.out.println(name.charAt(7));  // exception</code></pre>
+</div>
+<p><code>charAt(7)</code> throws:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">OUTPUT</span><span class="code-badge badge-warn">EXCEPTION</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-text">java.lang.StringIndexOutOfBoundsException: String index out of range: 7</code></pre>
+</div>
+<h4>Working with Code Points</h4>
+<p>For Unicode characters that don&#x27;t fit in a single <code>char</code> (e.g., curly apostrophe <code>’</code>):</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public int codePointAt(int index)
+public int codePointBefore(int index)
+public int codePointCount(int beginIndex, int endIndex)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> var s = &quot;Weâ€™re done feeding the animals&quot;;
+System.out.println(s.charAt(0) + &quot; &quot; + s.codePointAt(0));  // W 87
+System.out.println(s.charAt(2) + &quot; &quot; + s.codePointAt(2));  // â€™ 8217
+System.out.println(s.codePointBefore(3));                  // 8217
+System.out.println(s.codePointCount(0,4));                 // 4</code></pre>
+</div>
+<p><em>(Note: <code>â€™</code> above is the UTF-8/encoding rendering of a curly quote <code>’</code> from the textbook text; its Unicode code point is <code>8217</code>.)</em></p>
+<h4>Getting a Substring</h4>
+<p><code>beginIndex</code> is <strong>inclusive</strong>; <code>endIndex</code> is <strong>exclusive</strong> (can equal <code>length()</code>).</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public String substring(int beginIndex)
+public String substring(int beginIndex, int endIndex)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var name = &quot;animals&quot;;
+System.out.println(name.substring(3));                   // mals
+System.out.println(name.substring(name.indexOf(&#x27;m&#x27;)));   // mals
+System.out.println(name.substring(3, 4));                // m
+System.out.println(name.substring(3, 7));                // mals</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">System.out.println(name.substring(3, 3));  // empty string
+System.out.println(name.substring(3, 2));  // exception
+System.out.println(name.substring(3, 8));  // exception</code></pre>
+</div>
+<h4>Finding an Index</h4>
+<p>Returns <code>-1</code> when no match is found (does <strong>not</strong> throw). <code>fromIndex</code> is inclusive, <code>endIndex</code> is exclusive.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public int indexOf(int ch)
+public int indexOf(int ch, int fromIndex)
+public int indexOf(int ch, int fromIndex, int endIndex)
+public int indexOf(String str)
+public int indexOf(String str, int fromIndex)
+public int indexOf(String str, int fromIndex, int endIndex)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> 10: var name = &quot;animals&quot;;
+11: System.out.println(name.indexOf(&#x27;a&#x27;));         // 0
+12: System.out.println(name.indexOf(&quot;al&quot;));        // 4
+13: System.out.println(name.indexOf(&#x27;a&#x27;, 4));      // 4
+14: System.out.println(name.indexOf(&quot;al&quot;, 5));     // -1
+15: System.out.println(name.indexOf(&#x27;a&#x27;, 2, 4));   // -1
+16: System.out.println(name.indexOf(&quot;al&quot;, 2, 6));  // 4</code></pre>
+</div>
+<h4>Adjusting Case</h4>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public String toLowerCase()
+public String toUpperCase()</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var name = &quot;animals&quot;;
+System.out.println(name.toUpperCase());    // ANIMALS
+System.out.println(&quot;Abc123&quot;.toLowerCase());  // abc123</code></pre>
+</div>
+<h4>Checking for Equality</h4>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> public boolean equals(Object obj)
+public boolean equalsIgnoreCase(String str)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">System.out.println(&quot;abc&quot;.equals(&quot;ABC&quot;));            // false
+System.out.println(&quot;ABC&quot;.equals(&quot;ABC&quot;));            // true
+System.out.println(&quot;ABC&quot;.equals(6));                // false
+System.out.println(&quot;abc&quot;.equalsIgnoreCase(&quot;ABC&quot;));  // true</code></pre>
+</div>
+<div class="callout callout-real"><span class="callout-icon">🚀</span><div class="callout-body"><p><strong>Real World / Interview Tip — Overriding <code>toString()</code>, <code>equals(Object)</code>, and <code>hashCode()</code>:</strong></p><ul><li><code>toString()</code>: Called when printing or concatenating an object with a <code>String</code>; override to return a clear field description.</li><li><code>equals(Object)</code>: Default in <code>Object</code> uses <code>==</code>. Override when you want logical/value equality.</li><li><code>hashCode()</code>: Whenever you override <code>equals()</code>, you <strong>must</strong> override <code>hashCode()</code> consistently (<code>a.equals(b) == true</code> ⇒ <code>a.hashCode() == b.hashCode()</code>), or hash-based collections (<code>HashMap</code>, <code>HashSet</code>) break.</li></ul></div></div>
+<h4>Searching for Substrings</h4>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public boolean startsWith(String prefix)
+public boolean startsWith(String prefix, int fromIndex)
+public boolean endsWith(String suffix)
+public boolean contains(CharSequence charSeq)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">System.out.println(&quot;abc&quot;.startsWith(&quot;a&quot;)); // true
+System.out.println(&quot;abc&quot;.startsWith(&quot;A&quot;)); // false
+ 
+System.out.println(&quot;abc&quot;.startsWith(&quot;b&quot;, 1)); // true
+System.out.println(&quot;abc&quot;.startsWith(&quot;b&quot;, 2)); // false
+ 
+System.out.println(&quot;abc&quot;.endsWith(&quot;c&quot;));   // true
+System.out.println(&quot;abc&quot;.endsWith(&quot;a&quot;));   // false
+ 
+System.out.println(&quot;abc&quot;.contains(&quot;b&quot;));   // true
+System.out.println(&quot;abc&quot;.contains(&quot;B&quot;));   // false</code></pre>
+</div>
+<h4>Replacing Values</h4>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public String replace(char oldChar, char newChar)
+public String replace(CharSequence target, CharSequence replacement)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">System.out.println(&quot;abcabc&quot;.replace(&#x27;a&#x27;, &#x27;A&#x27;)); // AbcAbc
+System.out.println(&quot;abcabc&quot;.replace(&quot;a&quot;, &quot;A&quot;)); // AbcAbc</code></pre>
+</div>
+<h4>Removing Whitespace</h4>
+<ul><li><code>trim()</code>: removes leading/trailing ASCII whitespace (<code>&lt;= &#x27;\u0020&#x27;</code>).</li><li><code>strip()</code>: same, <strong>plus Unicode whitespace</strong> (e.g., <code>char ch = &#x27;\u2000&#x27;;</code>).</li><li><code>stripLeading()</code> / <code>stripTrailing()</code>: remove from start / end only.</li></ul>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">char ch = &#x27;\u2000&#x27;;</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public String strip()
+public String stripLeading()
+public String stripTrailing()
+public String trim()</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">System.out.println(&quot;abc&quot;.strip());                 // abc
+System.out.println(&quot;\t   a b c\n&quot;.strip());        // a b c
+ 
+String text = &quot; abc\t &quot;;
+System.out.println(text.trim().length());          // 3
+System.out.println(text.strip().length());         // 3
+System.out.println(text.stripLeading().length());  // 5
+System.out.println(text.stripTrailing().length()); // 4</code></pre>
+</div>
+<h4>Working with Indentation</h4>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public String indent(int numberSpaces)
+public String stripIndent()</code></pre>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Indent change</th><th>Normalizes line breaks (<code>\r\n</code> → <code>\n</code>)</th><th>Adds trailing <code>\n</code> if missing</th></tr></thead><tbody><tr><td><code>indent(n)</code> where <code>n &gt; 0</code></td><td>Adds <code>n</code> spaces to each line</td><td>Yes</td><td>Yes</td></tr><tr><td><code>indent(n)</code> where <code>n == 0</code></td><td>No change</td><td>Yes</td><td>Yes</td></tr><tr><td><code>indent(n)</code> where <code>n &lt; 0</code></td><td>Removes up to <code>n</code> spaces from each line (same amount across nonblank lines)</td><td>Yes</td><td>Yes</td></tr><tr><td><code>stripIndent()</code></td><td>Removes all leading incidental whitespace</td><td>Yes</td><td>No</td></tr></tbody></table></div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">10: var block = &quot;&quot;&quot;
+11:             a
+12:              b
+13:             c&quot;&quot;&quot;;
+14: var concat = &quot; a\n&quot;
+15:            + &quot;  b\n&quot;
+16:            + &quot; c&quot;;
+17: System.out.println(block.length());                 // 6
+18: System.out.println(concat.length());                // 9
+19: System.out.println(block.indent(1).length());       // 10
+20: System.out.println(concat.indent(-1).length());     // 7
+21: System.out.println(concat.indent(-4).length());     // 6
+22: System.out.println(concat.stripIndent().length());  // 6</code></pre>
+</div>
+<h4>Checking for Empty or Blank Strings</h4>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public boolean isEmpty()
+public boolean isBlank()</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">System.out.println(&quot; &quot;.isEmpty());  // false
+System.out.println(&quot;&quot;.isEmpty());   // true
+System.out.println(&quot; &quot;.isBlank());  // true
+System.out.println(&quot;&quot;.isBlank());   // true</code></pre>
+</div>
+<h4>Formatting Values</h4>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public static String format(String format, Object… args)
+public static String format(Locale loc, String format, Object… args)
+public String formatted(Object… args)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var name = &quot;Kate&quot;;
+var orderId = 5;
+ 
+// All print: Hello Kate, order 5 is ready
+System.out.println(&quot;Hello &quot;+name+&quot;, order &quot;+orderId+&quot; is ready&quot;);
+System.out.println(String.format(&quot;Hello %s, order %d is ready&quot;, 
+   name, orderId));
+System.out.println(&quot;Hello %s, order %d is ready&quot;
+   .formatted(name, orderId));</code></pre>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Symbol</th><th>Description</th></tr></thead><tbody><tr><td><code>%s</code></td><td>Any type, commonly <code>String</code></td></tr><tr><td><code>%d</code></td><td>Integer values (<code>int</code>, <code>long</code>, etc.)</td></tr><tr><td><code>%f</code></td><td>Floating-point values (<code>float</code>, <code>double</code>; defaults to 6 decimals)</td></tr><tr><td><code>%n</code></td><td>Platform-independent line break</td></tr></tbody></table></div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var name = &quot;James&quot;;
+var score = 90.25;
+var total = 100;
+System.out.println(&quot;%s:%n   Score: %f out of %d&quot;
+   .formatted(name, score, total));</code></pre>
+</div>
+<p>Output:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">OUTPUT</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-text">James:
+   Score: 90.250000 out of 100</code></pre>
+</div>
+<p>Mismatched format types throw <code>IllegalFormatConversionException</code>:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-warn">EXCEPTION</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var str = &quot;Food: %d tons&quot;.formatted(2.0); // IllegalFormatConversionException</code></pre>
+</div>
+<p>Optional flags (width, zero-padding, precision with rounding):</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">     var pi = 3.14159265359;
+    System.out.format(&quot;[%f]&quot;,pi);      // [3.141593]
+    System.out.format(&quot;[%12.8f]&quot;,pi);  // [  3.14159265]
+    System.out.format(&quot;[%012f]&quot;,pi);   // [00003.141593]
+    System.out.format(&quot;[%12.2f]&quot;,pi);  // [        3.14]
+    System.out.format(&quot;[%.3f]&quot;,pi);    // [3.142]</code></pre>
+</div>
+<h4>Method Chaining</h4>
+<p>Evaluate left to right—each call operates on the value returned by the previous call:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var start = &quot;AniMaL   &quot;;
+var trimmed = start.trim();                 // &quot;AniMaL&quot;
+var lowercase = trimmed.toLowerCase();      // &quot;animal&quot;
+var result = lowercase.replace(&#x27;a&#x27;, &#x27;A&#x27;);   // &quot;AnimAl&quot;
+System.out.println(result);</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">String result = &quot;AniMaL   &quot;.trim().toLowerCase().replace(&#x27;a&#x27;, &#x27;A&#x27;);
+System.out.println(result);</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">5: String a = &quot;abc&quot;;
+6: String b = a.toUpperCase();
+7: b = b.replace(&quot;B&quot;, &quot;2&quot;).replace(&#x27;C&#x27;, &#x27;3&#x27;);
+8: System.out.println(&quot;a=&quot; + a);
+9: System.out.println(&quot;b=&quot; + b);</code></pre>
+</div>
+<p>Output: <code>a=abc</code>, <code>b=A23</code>.</p>
+</section>
+<section class="note-card accent-violet" id="2-using-the-stringbuilder-class">
+<h2 class="sec-title"><span class="sec-dot" style="background:#8b5cf6"></span>2. Using the <code>StringBuilder</code> Class</h2>
+<p>Concatenating <code>String</code> in a loop creates many throwaway objects (27 objects for <code>&#x27;a&#x27;</code>..<code>&#x27;z&#x27;</code>):</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">10: String alpha = &quot;&quot;;
+11: for(char current = &#x27;a&#x27;; current &lt;= &#x27;z&#x27;; current++)
+12:    alpha += current;
+13: System.out.println(alpha);</code></pre>
+</div>
+<p><code>StringBuilder</code> is <strong>mutable</strong> and reuses one buffer (prefer over slower, synchronized <code>StringBuffer</code> in single-threaded code):</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">15: StringBuilder alpha = new StringBuilder();
+16: for(char current = &#x27;a&#x27;; current &lt;= &#x27;z&#x27;; current++)
+17:    alpha.append(current);
+18: System.out.println(alpha);</code></pre>
+</div>
+<h3 id="mutability-and-chaining">Mutability and Chaining</h3>
+<p>Chaining mutates the <strong>same</strong> object and returns <code>this</code>:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">4: StringBuilder sb = new StringBuilder(&quot;start&quot;);
+5: sb.append(&quot;+middle&quot;);                      // sb = &quot;start+middle&quot;
+6: StringBuilder same = sb.append(&quot;+end&quot;);    // &quot;start+middle+end&quot;</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">4: StringBuilder a = new StringBuilder(&quot;abc&quot;);
+5: StringBuilder b = a.append(&quot;de&quot;);
+6: b = b.append(&quot;f&quot;).append(&quot;g&quot;);
+7: System.out.println(&quot;a=&quot; + a);
+8: System.out.println(&quot;b=&quot; + b);</code></pre>
+</div>
+<p>Both print <code>abcdefg</code> because <code>a</code> and <code>b</code> reference the same <code>StringBuilder</code> object.</p>
+<h3 id="creating-a-stringbuilder">Creating a <code>StringBuilder</code></h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">StringBuilder sb1 = new StringBuilder();
+StringBuilder sb2 = new StringBuilder(&quot;animal&quot;);
+StringBuilder sb3 = new StringBuilder(10);</code></pre>
+</div>
+<h3 id="important-stringbuilder-methods">Important <code>StringBuilder</code> Methods</h3>
+<h4>Common Read Methods (same as <code>String</code>)</h4>
+<p><code>substring()</code> returns a <code>String</code> and does <strong>not</strong> mutate the <code>StringBuilder</code>.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var sb = new StringBuilder(&quot;animals&quot;);
+String sub = sb.substring(sb.indexOf(&quot;a&quot;), sb.indexOf(&quot;al&quot;));
+int len = sb.length();
+char ch = sb.charAt(6);
+System.out.println(sub + &quot; &quot; + len + &quot; &quot; + ch);</code></pre>
+</div>
+<p>Output: <code>anim 7 s</code>.</p>
+<h4>Appending Values</h4>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public StringBuilder append(String str)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var sb = new StringBuilder().append(1).append(&#x27;c&#x27;);
+sb.append(&quot;-&quot;).append(true);
+System.out.println(sb);      // 1c-true</code></pre>
+</div>
+<h4>Applying Code Points</h4>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public StringBuilder appendCodePoint(int codePoint)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> var sb = new StringBuilder()
+   .appendCodePoint(87).append(&#x27;,&#x27;)
+   .append((char)87).append(&#x27;,&#x27;)
+   .append(87).append(&#x27;,&#x27;)
+   .appendCodePoint(8217);
+System.out.println(sb);  // W,W,87,â€™</code></pre>
+</div>
+<h4>Inserting Data</h4>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public StringBuilder insert(int offset, String str)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">3: var sb = new StringBuilder(&quot;animals&quot;);
+4: sb.insert(7, &quot;-&quot;);                   // sb = animals-
+5: sb.insert(0, &quot;-&quot;);                   // sb = -animals-
+6: sb.insert(4, &quot;-&quot;);                   // sb = -ani-mals-
+7: System.out.println(sb);</code></pre>
+</div>
+<h4>Deleting Contents</h4>
+<p><code>delete()</code> allows <code>endIndex</code> past the end; <code>deleteCharAt()</code> throws if out of bounds.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public StringBuilder delete(int startIndex, int endIndex)
+public StringBuilder deleteCharAt(int index)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var sb = new StringBuilder(&quot;abcdef&quot;);
+sb.delete(1, 3);                  // sb = adef
+sb.deleteCharAt(5);               // exception</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var sb = new StringBuilder(&quot;abcdef&quot;);
+sb.delete(1, 100);                  // sb = a</code></pre>
+</div>
+<h4>Replacing Portions</h4>
+<p>Unlike <code>String.replace()</code>, <code>StringBuilder.replace()</code> replaces by <strong>index range</strong>:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public StringBuilder replace(int startIndex, int endIndex, String newString)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var builder = new StringBuilder(&quot;pigeon dirty&quot;);
+builder.replace(3, 6, &quot;sty&quot;);
+System.out.println(builder);  // pigsty dirty</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var builder = new StringBuilder(&quot;pigeon dirty&quot;);
+builder.replace(3, 100, &quot;&quot;);
+System.out.println(builder);</code></pre>
+</div>
+<p>Output: <code>pig</code>.</p>
+<h4>Reversing</h4>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public StringBuilder reverse()</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var sb = new StringBuilder(&quot;ABC&quot;);
+sb.reverse();
+System.out.println(sb);</code></pre>
+</div>
+<p>Output: <code>CBA</code>.</p>
+<h4>Converting to <code>String</code></h4>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> var sb = new StringBuilder(&quot;ABC&quot;);
+String s = sb.toString();</code></pre>
+</div>
+</section>
+<section class="note-card accent-emerald" id="3-understanding-equality">
+<h2 class="sec-title"><span class="sec-dot" style="background:#10b981"></span>3. Understanding Equality</h2>
+<h3 id="comparing-equals-and">Comparing <code>equals()</code> and <code>==</code></h3>
+<ul><li><code>==</code> compares <strong>values</strong> for primitives and <strong>object references</strong> for objects.</li><li><code>String</code> overrides <code>equals()</code> to compare <strong>character content</strong>.</li><li><code>StringBuilder</code> does <strong>not</strong> override <code>equals()</code> — it checks reference equality (<code>toString()</code> first to compare text).</li></ul>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var one = new StringBuilder();
+var two = new StringBuilder();
+var three = one.append(&quot;a&quot;);
+System.out.println(one == two);   // false
+System.out.println(one == three); // true</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var x = &quot;Hello World&quot;;
+var z = &quot; Hello World&quot;.trim();
+System.out.println(x.equals(z)); // true</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var name = &quot;a&quot;;
+var builder = new StringBuilder(&quot;a&quot;);
+ 
+System.out.println(name == builder);       // DOES NOT COMPILE</code></pre>
+</div>
+<h3 id="the-string-pool">The String Pool</h3>
+<p>JVM stores string literals and compile-time constants in the <strong>string pool</strong> (intern pool) to save memory. Runtime results and <code>new String(...)</code> are <strong>not</strong> pooled automatically.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var x = &quot;Hello World&quot;;
+var y = &quot;Hello World&quot;;
+System.out.println(x == y);    // true</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var x = &quot;Hello World&quot;;
+var z = &quot; Hello World&quot;.trim();
+System.out.println(x == z); // false</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var singleString = &quot;hello world&quot;;
+var concat = &quot;hello &quot;;
+concat += &quot;world&quot;;
+System.out.println(singleString == concat); // false</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var x = &quot;Hello World&quot;;
+var y = new String(&quot;Hello World&quot;);
+System.out.println(x == y); // false</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public String intern()</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var name = &quot;Hello World&quot;;
+var name2 = new String(&quot;Hello World&quot;).intern();
+System.out.println(name == name2);     // true</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">15: var first = &quot;rat&quot; + 1;
+16: var second = &quot;r&quot; + &quot;a&quot; + &quot;t&quot; + &quot;1&quot;;
+17: var third = &quot;r&quot; + &quot;a&quot; + &quot;t&quot; + new String(&quot;1&quot;);
+18: System.out.println(first == second);
+19: System.out.println(first == second.intern());
+20: System.out.println(first == third);
+21: System.out.println(first == third.intern());</code></pre>
+</div>
+<p>Output: <code>true</code>, <code>true</code>, <code>false</code>, <code>true</code>.</p>
+<div class="callout callout-tip"><span class="callout-icon">💡</span><div class="callout-body"><p><strong>Interview Rule:</strong> Always compare <code>String</code> values with <code>.equals()</code>, never <code>==</code> or <code>intern()</code>.</p></div></div>
+</section>
+<section class="note-card accent-amber" id="4-understanding-arrays">
+<h2 class="sec-title"><span class="sec-dot" style="background:#f59e0b"></span>4. Understanding Arrays</h2>
+<p>An array is a <strong>fixed-size</strong>, ordered area of memory on the heap holding primitives or object references (duplicates allowed).</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">char[] letters;</code></pre>
+</div>
+<h3 id="creating-an-array-of-primitives">Creating an Array of Primitives</h3>
+<ul><li>Elements created with <code>new</code> receive default values (<code>0</code>, <code>false</code>, <code>null</code>, etc.).</li></ul>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">int[] moreNumbers = new int[] {42, 55, 99};</code></pre>
+</div>
+<p>Anonymous array shortcut:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">int[] moreNumbers = {42, 55, 99};</code></pre>
+</div>
+<p>Valid bracket placements:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">int[] numAnimals;
+int [] numAnimals2;
+int []numAnimals3;
+int numAnimals4[];
+int numAnimals5 [];</code></pre>
+</div>
+<p>Multiple declarations:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> int[] ids, types;</code></pre>
+</div>
+<p>Both are <code>int[]</code>. Whereas:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> int ids[], types;</code></pre>
+</div>
+<p><code>ids</code> is <code>int[]</code>, <code>types</code> is <code>int</code>!</p>
+<h3 id="creating-an-array-with-reference-variables">Creating an Array with Reference Variables</h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">String[] bugs = { &quot;cricket&quot;, &quot;beetle&quot;, &quot;ladybug&quot; };
+String[] alias = bugs;
+String[] anotherArray = { &quot;cricket&quot;, &quot;beetle&quot;, &quot;ladybug&quot; };
+System.out.println(bugs.equals(alias));        // true
+System.out.println(bugs.equals(anotherArray)); // false
+System.out.println(bugs.toString());           // [Ljava.lang.String;@160bc7c0</code></pre>
+</div>
+<p>Use <code>Arrays.toString(bugs)</code> to print <code>[cricket, beetle, ladybug]</code>.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Names {
+   String names[];
+}</code></pre>
+</div>
+<p><code>names</code> is <code>null</code>.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Names {
+   String names[] = new String[2];
+}</code></pre>
+</div>
+<p><code>names</code> points to a 2-slot array containing <code>[null, null]</code>.</p>
+<p>Array casting (<code>ArrayStoreException</code> at runtime if the actual element type doesn&#x27;t match):</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">3: String[] strings = { &quot;stringValue&quot; };
+4: Object[] objects = strings;
+5: String[] againStrings = (String[]) objects;
+6: againStrings[0] = new StringBuilder();   // DOES NOT COMPILE
+7: objects[0] = new StringBuilder();        // Careful!</code></pre>
+</div>
+<h3 id="using-an-array">Using an Array</h3>
+<p><code>length</code> is a <strong>field</strong>, not a method (no parentheses!).</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">4: String[] mammals = {&quot;monkey&quot;, &quot;chimp&quot;, &quot;donkey&quot;};
+5: System.out.println(mammals.length);           // 3
+6: System.out.println(mammals[0]);               // monkey
+7: System.out.println(mammals[1]);               // chimp
+8: System.out.println(mammals[2]);               // donkey</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">4: String[] mammals = {&quot;monkey&quot;, &quot;chimp&quot;, &quot;donkey&quot;};
+5: System.out.println(mammals.length());           // DOES NOT COMPILE</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">4: var birds = new String[6];
+5: System.out.println(birds.length);</code></pre>
+</div>
+<p>Output: <code>6</code> (counts allocated slots, not non-null elements).</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">5: var numbers = new int[10];
+6: for (int i = 0; i &lt; numbers.length; i++)
+7:    numbers[i] = i + 5;
+8: for(int n : numbers) 
+9:    System.out.println(n);</code></pre>
+</div>
+<p>Common <code>ArrayIndexOutOfBoundsException</code> bugs:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">3: var numbers = new int[10];
+4: numbers[10] = 3;
+5: 
+6: numbers[numbers.length] = 5;
+7: 
+8: for (int i = 0; i &lt;= numbers.length; i++)
+9:    numbers[i] = i + 5;</code></pre>
+</div>
+<h3 id="sorting">Sorting</h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">import java.util.*;          // import whole package including Arrays
+import java.util.Arrays;     // import just Arrays</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">int[] numbers = { 6, 9, 1 };
+Arrays.sort(numbers);
+for (int i = 0; i &lt; numbers.length; i++)
+   System.out.print(numbers[i] +  &quot; &quot;);</code></pre>
+</div>
+<p>Output: <code>1 6 9</code>.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">String[] strings = { &quot;10&quot;, &quot;9&quot;, &quot;100&quot; };
+Arrays.sort(strings);
+for (String s : strings)
+   System.out.print(s + &quot; &quot;);</code></pre>
+</div>
+<p>Output: <code>10 100 9</code> (lexicographic order — remember <strong>7Up</strong>: <strong>numbers</strong> → <strong>Uppercase</strong> → <strong>lowercase</strong>).</p>
+<h3 id="searching">Searching</h3>
+<p>Array <strong>must be sorted</strong> first before calling <code>Arrays.binarySearch()</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Scenario</th><th>Result</th></tr></thead><tbody><tr><td>Found in sorted array</td><td>Index of match</td></tr><tr><td>Not found in sorted array</td><td><code>-(insertionIndex) - 1</code></td></tr><tr><td>Unsorted array</td><td>Undefined</td></tr></tbody></table></div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">3: int[] numbers = {2,4,6,8};
+4: System.out.println(Arrays.binarySearch(numbers, 2)); // 0
+5: System.out.println(Arrays.binarySearch(numbers, 4)); // 1
+6: System.out.println(Arrays.binarySearch(numbers, 1)); // -1
+7: System.out.println(Arrays.binarySearch(numbers, 3)); // -2
+8: System.out.println(Arrays.binarySearch(numbers, 9)); // -5</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">5: int[] numbers = new int[] {3,2,1};
+6: System.out.println(Arrays.binarySearch(numbers, 2));
+7: System.out.println(Arrays.binarySearch(numbers, 3));</code></pre>
+</div>
+<p>Unsorted → unpredictable output.</p>
+<h3 id="comparing">Comparing</h3>
+<h4><code>Arrays.equals()</code></h4>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">System.out.println(new int[] {1} == new int[] {1});                 // false
+System.out.println(Arrays.equals(new int[] {1}, new int[] {1}));    // true
+System.out.println(Arrays.equals(new int[] {1}, new int[] {2}));    // false
+System.out.println(Arrays.equals(new int[] {1}, new int[] {1, 2})); // false</code></pre>
+</div>
+<h4><code>Arrays.compare()</code></h4>
+<ul><li>Negative → first array is smaller</li><li><code>0</code> → equal</li><li>Positive → first array is larger</li><li>Order rules: <code>null</code> &lt; any value; numeric order for numbers; prefix &lt; longer string; numbers &lt; uppercase &lt; lowercase.</li></ul>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">System.out.println(Arrays.compare(new int[] {1}, new int[] {2}));</code></pre>
+</div>
+<div class="table-wrap"><table><thead><tr><th>First array</th><th>Second array</th><th>Result</th><th>Reason</th></tr></thead><tbody><tr><td><code>new int[] {1, 2}</code></td><td><code>new int[] {1}</code></td><td>Positive</td><td>Same prefix, first is longer</td></tr><tr><td><code>new int[] {1, 2}</code></td><td><code>new int[] {1, 2}</code></td><td><code>0</code></td><td>Exact match</td></tr><tr><td><code>new String[] {&quot;a&quot;}</code></td><td><code>new String[] {&quot;aa&quot;}</code></td><td>Negative</td><td>Prefix of second</td></tr><tr><td><code>new String[] {&quot;a&quot;}</code></td><td><code>new String[] {&quot;A&quot;}</code></td><td>Positive</td><td>Uppercase &lt; lowercase</td></tr><tr><td><code>new String[] {&quot;a&quot;}</code></td><td><code>new String[] {null}</code></td><td>Positive</td><td><code>null</code> &lt; letter</td></tr></tbody></table></div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">System.out.println(Arrays.compare(
+   new int[] {1}, new String[] {&quot;a&quot;})); // DOES NOT COMPILE</code></pre>
+</div>
+<h4><code>Arrays.mismatch()</code></h4>
+<p>Returns <code>-1</code> if equal, otherwise the <strong>first index</strong> where the arrays differ.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">System.out.println(Arrays.mismatch(new int[] {1}, new int[] {1}));
+System.out.println(Arrays.mismatch(new String[] {&quot;a&quot;},
+   new String[] {&quot;A&quot;}));
+System.out.println(Arrays.mismatch(new int[] {1, 2}, new int[] {1}));</code></pre>
+</div>
+<p>Output: <code>-1</code>, <code>0</code>, <code>1</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Same data</th><th>Different data</th></tr></thead><tbody><tr><td><code>Arrays.equals()</code></td><td><code>true</code></td><td><code>false</code></td></tr><tr><td><code>Arrays.compare()</code></td><td><code>0</code></td><td>Positive or negative</td></tr><tr><td><code>Arrays.mismatch()</code></td><td><code>-1</code></td><td>First differing index (<code>&gt;= 0</code>)</td></tr></tbody></table></div>
+<h3 id="varargs">Varargs</h3>
+<p>Treat varargs (<code>...</code>) inside the method body like a normal array:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public static void main(String[] args)
+public static void main(String args[])
+public static void main(String… args) // varargs</code></pre>
+</div>
+<h3 id="arrays-of-arrays-multidimensional-jagged">Arrays of Arrays (Multidimensional / Jagged)</h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">int[][] vars1;               // 2D array
+int vars2 [][];              // 2D array
+int[] vars3[];               // 2D array
+int[] vars4 [], space [][];  // 2D and 3D arrays</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">String [][] rectangle = new String[3][2];</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">rectangle[0][1] = &quot;set&quot;;</code></pre>
+</div>
+<p>Asymmetric (jagged) arrays:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">int[][] differentSizes = {{1, 4}, {3}, {9,8,7}};</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">int [][] args = new int[2][];
+args[0] = new int[5];
+args[1] = new int[3];</code></pre>
+</div>
+<p>Looping through a 2D array:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var twoD = new int[3][2];
+for(int i = 0; i &lt; twoD.length; i++) {
+   for(int j = 0; j &lt; twoD[i].length; j++)
+      System.out.print(twoD[i][j] + &quot; &quot;); // print element
+   System.out.println();                  // time for a new row
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> for(int[] inner : twoD) {
+   for(int num : inner)
+      System.out.print(num + &quot; &quot;);
+   System.out.println();
+}</code></pre>
+</div>
+</section>
+<section class="note-card accent-rose" id="5-calculating-with-math-apis">
+<h2 class="sec-title"><span class="sec-dot" style="background:#f43f5e"></span>5. Calculating with Math APIs</h2>
+<h3 id="math-min-and-math-max"><code>Math.min()</code> and <code>Math.max()</code></h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public static double min(double a, double b)
+public static float min(float a, float b)
+public static int min(int a, int b)
+public static long min(long a, long b)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">int first = Math.max(3, 7);    // 7
+int second = Math.min(7, -9);  // -9</code></pre>
+</div>
+<h3 id="math-round"><code>Math.round()</code></h3>
+<p>Watch return types: <code>double</code> → <code>long</code>, <code>float</code> → <code>int</code>.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public static long round(double num)
+public static int round(float num)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">long low = Math.round(123.45);       // 123
+long high = Math.round(123.50);      // 124
+int fromFloat = Math.round(123.45f); // 123</code></pre>
+</div>
+<h3 id="math-ceil-and-math-floor"><code>Math.ceil()</code> and <code>Math.floor()</code></h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public static double ceil(double num)
+public static double floor(double num)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">double c = Math.ceil(3.14);  // 4.0
+double f = Math.floor(3.14); // 3.0</code></pre>
+</div>
+<h3 id="math-pow"><code>Math.pow()</code></h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public static double pow(double number, double exponent)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">double squared = Math.pow(5, 2); // 25.0</code></pre>
+</div>
+<h3 id="math-random"><code>Math.random()</code></h3>
+<p>Returns a <code>double</code> in <code>[0.0, 1.0)</code> (never negative, never <code>1.0</code>).</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public static double random()</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">double num = Math.random();</code></pre>
+</div>
+<h3 id="biginteger-and-bigdecimal"><code>BigInteger</code> and <code>BigDecimal</code></h3>
+<p>Immutable classes for exact/arbitrary-precision math. Prefer <code>valueOf()</code> over constructors where possible.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var bigInt = BigInteger.valueOf(5_000L);
+var bigDecimal = BigDecimal.valueOf(5_000L);
+bigDecimal = BigDecimal.valueOf(5_000.00);</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var bigInt = BigInteger.valueOf(199)
+   .add(BigInteger.valueOf(1))
+   .divide(BigInteger.TEN)
+   .max(BigInteger.valueOf(6));
+System.out.println(bigInt);  // 20</code></pre>
+</div>
+<div class="callout callout-real"><span class="callout-icon">🚀</span><div class="callout-body"><p><strong>Real World / Interview Tip — Money &amp; Precision:</strong></p></div></div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> System.out.println(new BigInteger(&quot;12345123451234512345&quot;));
+System.out.println(12345123451234512345L);  // DOES NOT COMPILE</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> double amountInCents1 = 64.1 * 100;
+System.out.println(amountInCents1);  // 6409.999999999999</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> BigDecimal amountInCents2 = BigDecimal.valueOf(64.1)
+   .multiply(BigDecimal.valueOf(100));
+System.out.println(amountInCents2);  // 6410.0</code></pre>
+</div>
+</section>
+<section class="note-card accent-sky" id="6-working-with-dates-and-times-java-time">
+<h2 class="sec-title"><span class="sec-dot" style="background:#38bdf8"></span>6. Working with Dates and Times (<code>java.time</code>)</h2>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">import java.time.*;    // import time classes</code></pre>
+</div>
+<p>All <code>java.time</code> classes below are <strong>immutable</strong> and have <strong>private constructors</strong> (use static factory methods <code>now()</code> and <code>of()</code>).</p>
+<div class="table-wrap"><table><thead><tr><th>Class</th><th>Holds</th><th>Example use</th></tr></thead><tbody><tr><td><code>LocalDate</code></td><td>Date only</td><td>Birthday</td></tr><tr><td><code>LocalTime</code></td><td>Time only</td><td>Midnight</td></tr><tr><td><code>LocalDateTime</code></td><td>Date + time (no zone)</td><td>New Year&#x27;s Eve midnight</td></tr><tr><td><code>ZonedDateTime</code></td><td>Date + time + time zone</td><td>Call at 9 a.m. EST</td></tr></tbody></table></div>
+<h3 id="creating-dates-and-times">Creating Dates and Times</h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">System.out.println(LocalDate.now());
+System.out.println(LocalTime.now());
+System.out.println(LocalDateTime.now());
+System.out.println(ZonedDateTime.now());</code></pre>
+</div>
+<p>Sample output:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">OUTPUT</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-text">2025–07–25
+09:13:07.768
+2025–07–25T09:13:07.768
+2025–07–25T09:13:07.769–04:00[America/New_York]</code></pre>
+</div>
+<p>To compare moments in different zones, convert to GMT/UTC by <strong>subtracting the offset</strong>:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">OUTPUT</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-text">2025–06–20T06:50+05:30[Asia/Kolkata]    // GMT 2025–06–20 01:20
+2025–06–20T07:50-04:00[US/Eastern]      // GMT 2025–06–20 11:50</code></pre>
+</div>
+<p>Months in <code>java.time</code> are <strong>1-based</strong> (<code>1</code> = January).</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var date1 = LocalDate.of(2025, Month.JANUARY, 20);
+var date2 = LocalDate.of(2025, 1, 20);</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public static LocalDate of(int year, int month, int dayOfMonth)
+public static LocalDate of(int year, Month month, int dayOfMonth)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var time1 = LocalTime.of(6, 15);               // hour and minute
+var time2 = LocalTime.of(6, 15, 30);           // + seconds
+var time3 = LocalTime.of(6, 15, 30, 200);      // + nanoseconds</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public static LocalTime of(int hour, int minute)
+public static LocalTime of(int hour, int minute, int second)
+public static LocalTime of(int hour, int minute, int second, int nanos)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var dateTime1 = LocalDateTime.of(2025, Month.JANUARY, 20, 6, 15, 30);
+var dateTime2 = LocalDateTime.of(date1, time2);</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> public static LocalDateTime of(int year, int month,
+       int dayOfMonth, int hour, int minute)
+public static LocalDateTime of(int year, int month,
+       int dayOfMonth, int hour, int minute, int second)
+public static LocalDateTime of(int year, int month,
+       int dayOfMonth, int hour, int minute, int second, int nanos)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public static LocalDateTime of(int year, Month month,
+       int dayOfMonth, int hour, int minute)
+public static LocalDateTime of(int year, Month month,
+       int dayOfMonth, int hour, int minute, int second)
+public static LocalDateTime of(int year, Month month,
+       int dayOfMonth, int hour, int minute, int second, int nanos)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public static LocalDateTime of(LocalDate date, LocalTime time)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var zone = ZoneId.of(&quot;US/Eastern&quot;);
+var zoned1 = ZonedDateTime.of(2025, 1, 20,
+      6, 15, 30, 200, zone);
+var zoned2 = ZonedDateTime.of(date1, time1, zone);
+var zoned3 = ZonedDateTime.of(dateTime1, zone);</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public static ZonedDateTime of(int year, int month,
+   int dayOfMonth, int hour, int minute, int second,
+   int nanos, ZoneId zone)
+public static ZonedDateTime of(LocalDate date, LocalTime time,
+   ZoneId zone)
+public static ZonedDateTime of(LocalDateTime dateTime, ZoneId zone)</code></pre>
+</div>
+<p>Cannot use <code>new</code>, and invalid values throw <code>DateTimeException</code>:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var d = new LocalDate(); // DOES NOT COMPILE</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-warn">EXCEPTION</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var d = LocalDate.of(2025, Month.JANUARY, 32); // DateTimeException</code></pre>
+</div>
+<h3 id="manipulating-dates-and-times">Manipulating Dates and Times</h3>
+<p>Always <strong>reassign</strong> the returned object because date/time objects are immutable.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">12: var date = LocalDate.of(2025, Month.JANUARY, 20);
+13: System.out.println(date);    // 2025–01–20
+14: date = date.plusDays(2);
+15: System.out.println(date);    // 2025–01–22
+16: date = date.plusWeeks(1);
+17: System.out.println(date);    // 2025–01–29
+18: date = date.plusMonths(1);
+19: System.out.println(date);    // 2025–02–28
+20: date = date.plusYears(5);
+21: System.out.println(date);    // 2030–02–28</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">22: var date = LocalDate.of(2025, Month.JANUARY, 20);
+23: var time = LocalTime.of(5, 15);
+24: var dateTime = LocalDateTime.of(date, time);
+25: System.out.println(dateTime);       // 2025–01–20T05:15
+26: dateTime = dateTime.minusDays(1);
+27: System.out.println(dateTime);       // 2025–01–19T05:15
+28: dateTime = dateTime.minusHours(10);
+29: System.out.println(dateTime);       // 2025–01–18T19:15
+30: dateTime = dateTime.minusSeconds(30);
+31: System.out.println(dateTime);       // 2025–01–18T19:14:30</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var date = LocalDate.of(2025, Month.JANUARY, 20);
+var time = LocalTime.of(5, 15);
+var dateTime = LocalDateTime.of(date, time)
+       .minusDays(1).minusHours(10).minusSeconds(30);</code></pre>
+</div>
+<p>Ignoring the return value loses the change; calling time methods on <code>LocalDate</code> won&#x27;t compile:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var date = LocalDate.of(2025, Month.JANUARY, 20);
+date.plusDays(10);
+System.out.println(date);</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var date = LocalDate.of(2025, Month.JANUARY, 20);
+date = date.plusMinutes(1);       // DOES NOT COMPILE</code></pre>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Methods</th><th><code>LocalDate</code></th><th><code>LocalTime</code></th><th><code>LocalDateTime</code> / <code>ZonedDateTime</code></th></tr></thead><tbody><tr><td><code>plusYears</code>, <code>minusYears</code>, <code>withYear</code>, <code>withDayOfYear</code></td><td>Yes</td><td>No</td><td>Yes</td></tr><tr><td><code>plusMonths</code>, <code>minusMonths</code>, <code>withMonth</code></td><td>Yes</td><td>No</td><td>Yes</td></tr><tr><td><code>plusWeeks</code>, <code>minusWeeks</code></td><td>Yes</td><td>No</td><td>Yes</td></tr><tr><td><code>plusDays</code>, <code>minusDays</code>, <code>withDayOfMonth</code></td><td>Yes</td><td>No</td><td>Yes</td></tr><tr><td><code>plusHours</code>, <code>minusHours</code>, <code>withHour</code></td><td>No</td><td>Yes</td><td>Yes</td></tr><tr><td><code>plusMinutes</code>, <code>minusMinutes</code>, <code>withMinute</code></td><td>No</td><td>Yes</td><td>Yes</td></tr><tr><td><code>plusSeconds</code>, <code>minusSeconds</code>, <code>withSecond</code></td><td>No</td><td>Yes</td><td>Yes</td></tr><tr><td><code>plusNanos</code>, <code>minusNanos</code>, <code>withNano</code></td><td>No</td><td>Yes</td><td>Yes</td></tr></tbody></table></div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> var date = LocalDate.of(2025, Month.FEBRUARY, 20);  // 2025-02-20
+var differentDay = date.withDayOfMonth(15);         // 2025-02-15
+var differentMonth = date.withDayOfYear(3);         // 2025-01-03
+var allChanged = date.withYear(2026)
+   .withMonth(4) 
+   .withDayOfMonth(10);                             // 2026-04-10</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var date = LocalDate.of(2025, Month.MARCH, 3);
+var withTime = date.atTime(5, 30);  // 2025-03-03T05:30
+var start = date.atStartOfDay();    // 2025-03-03T00:00</code></pre>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Conversion</th><th>Method(s)</th></tr></thead><tbody><tr><td><code>LocalDate</code> → <code>LocalDateTime</code></td><td><code>atStartOfDay()</code>, <code>atTime(...)</code></td></tr><tr><td><code>LocalTime</code> → <code>LocalDateTime</code></td><td><code>atDate(LocalDate date)</code></td></tr><tr><td><code>LocalDateTime</code> → <code>ZonedDateTime</code></td><td><code>atZone(ZoneId zoneId)</code></td></tr></tbody></table></div>
+<h3 id="working-with-period">Working with <code>Period</code></h3>
+<p>Represents date-based amounts (years, months, days; format <code>PxYxMxD</code>). Cannot be chained via static <code>of*</code> methods!</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> public static void main(String[] args) {
+   var start = LocalDate.of(2025, Month.JANUARY, 1);
+   var end = LocalDate.of(2025, Month.MARCH, 30);
+   performAnimalEnrichment(start, end);
+}
+private static void performAnimalEnrichment(LocalDate start, LocalDate end) {
+   var upTo = start;
+   while (upTo.isBefore(end)) {  // check if still before end
+      System.out.println(&quot;give new toy: &quot; + upTo);
+      upTo = upTo.plusMonths(1); // add a month
+} }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public static void main(String[] args) {
+   var start = LocalDate.of(2025, Month.JANUARY, 1);
+   var end = LocalDate.of(2025, Month.MARCH, 30);
+   var period = Period.ofMonths(1);    // create a period
+   performAnimalEnrichment(start, end, period);
+}
+private static void performAnimalEnrichment(LocalDate start, LocalDate end,
+   Period period) {             // uses the generic period
+ 
+   var upTo = start;
+   while (upTo.isBefore(end)) {
+      System.out.println(&quot;give new toy: &quot; + upTo);
+      upTo = upTo.plus(period); // adds the period
+} }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var annually = Period.ofYears(1);            // every 1 year
+var quarterly = Period.ofMonths(3);          // every 3 months
+var everyThreeWeeks = Period.ofWeeks(-3);    // every 3 weeks going backwards
+var everyOtherDay = Period.ofDays(2);        // every 2 days
+var everyYearAndAWeek = Period.of(1, 0, 7);  // every year plus 1 week</code></pre>
+</div>
+<p>Don&#x27;t chain static factory methods on <code>Period</code>:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var wrong = Period.ofYears(1).ofWeeks(1); // every week</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var wrong = Period.ofYears(1);
+wrong = Period.ofWeeks(1);</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">System.out.println(Period.ofMonths(3));</code></pre>
+</div>
+<p>Output: <code>P3M</code>.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var xmas = LocalDate.of(2025, Month.DECEMBER, 25);
+var newYears = LocalDate.of(2026, Month.JANUARY, 1);
+ 
+System.out.println(Period.between(xmas, newYears));  // P7D
+System.out.println(Period.between(newYears, xmas));  // P-7D</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-warn">EXCEPTION</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">3:  var date = LocalDate.of(2025, 3, 20);
+4:  var time = LocalTime.of(6, 15);
+5:  var dateTime = LocalDateTime.of(date, time);
+6:  var period = Period.ofMonths(-1);
+7:  System.out.println(date.plus(period));     // 2025–02–20
+8:  System.out.println(dateTime.plus(period)); // 2025–02–20T06:15
+9:  System.out.println(time.plus(period));     // Exception</code></pre>
+</div>
+<h3 id="working-with-duration-and-chronounit">Working with <code>Duration</code> and <code>ChronoUnit</code></h3>
+<p><code>Duration</code> represents time-based amounts (hours, minutes, seconds, nanos; format <code>PTxHxMxS</code>).</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var daily = Duration.ofDays(1);               // PT24H
+var hourly = Duration.ofHours(1);             // PT1H
+var everyMinute = Duration.ofMinutes(1);      // PT1M
+var everyTenSeconds = Duration.ofSeconds(10); // PT10S
+var everyMilli = Duration.ofMillis(1);        // PT0.001S
+var everyNano = Duration.ofNanos(1);          // PT0.000000001S</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var daily = Duration.of(1, ChronoUnit.DAYS);
+var hourly = Duration.of(1, ChronoUnit.HOURS);
+var everyMinute = Duration.of(1, ChronoUnit.MINUTES);
+var everyTenSeconds = Duration.of(10, ChronoUnit.SECONDS);
+var everyMilli = Duration.of(1, ChronoUnit.MILLIS);
+var everyNano = Duration.of(1, ChronoUnit.NANOS);</code></pre>
+</div>
+<p><code>ChronoUnit</code> for differences and truncation:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-warn">EXCEPTION</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> var one = LocalTime.of(5, 15);
+var two = LocalTime.of(6, 55);
+var date = LocalDate.of(2025, 1, 20);
+System.out.println(ChronoUnit.HOURS.between(one, two));     // 1
+System.out.println(ChronoUnit.MINUTES.between(one, two));   // 100
+System.out.println(ChronoUnit.MINUTES.between(one, date));  // DateTimeException</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> LocalTime time = LocalTime.of(3,12,45);
+System.out.println(time);      // 03:12:45
+LocalTime truncated = time.truncatedTo(ChronoUnit.MINUTES);
+System.out.println(truncated); // 03:12</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-warn">EXCEPTION</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> 7:  var date = LocalDate.of(2025, 1, 20);
+8:  var time = LocalTime.of(6, 15);
+9:  var dateTime = LocalDateTime.of(date, time);
+10: var duration = Duration.ofHours(6);
+ 
+11: System.out.println(dateTime.plus(duration));  // 2025–01–20T12:15
+12: System.out.println(time.plus(duration));      // 12:15
+13: System.out.println(
+14:    date.plus(duration));  // UnsupportedTemporalTypeException</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-warn">EXCEPTION</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">7:  var date = LocalDate.of(2025, 1, 20);
+8:  var time = LocalTime.of(6, 15);
+9:  var dateTime = LocalDateTime.of(date, time);
+10: var duration = Duration.ofHours(23);
+11: System.out.println(dateTime.plus(duration));  // 2025–01–21T05:15
+12: System.out.println(time.plus(duration));      // 05:15
+13: System.out.println(
+14:    date.plus(duration));  // UnsupportedTemporalTypeException</code></pre>
+</div>
+<h3 id="period-vs-duration"><code>Period</code> vs. <code>Duration</code></h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var date = LocalDate.of(2025, 5, 25);
+var period = Period.ofDays(1);
+var days = Duration.ofDays(1);
+ 
+System.out.println(date.plus(period));   // 2025–05–26
+System.out.println(date.plus(days));     // Unsupported unit: Seconds</code></pre>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Type</th><th><code>Period</code></th><th><code>Duration</code></th></tr></thead><tbody><tr><td><code>LocalDate</code></td><td>Yes</td><td>No</td></tr><tr><td><code>LocalDateTime</code></td><td>Yes</td><td>Yes</td></tr><tr><td><code>LocalTime</code></td><td>No</td><td>Yes</td></tr><tr><td><code>ZonedDateTime</code></td><td>Yes</td><td>Yes</td></tr></tbody></table></div>
+<h3 id="working-with-instant">Working with <code>Instant</code></h3>
+<p>A specific moment in time on the GMT/UTC timeline.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var now = Instant.now();
+// Do something time consuming
+var later = Instant.now();
+ 
+var duration = Duration.between(now, later);
+System.out.println(duration.toMillis());  // Returns number milliseconds</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var date = LocalDate.of(2025, 5, 25);
+var time = LocalTime.of(11, 55, 00);
+var zone = ZoneId.of(&quot;US/Eastern&quot;);
+var zonedDateTime = ZonedDateTime.of(date, time, zone);
+ 
+var instant = zonedDateTime.toInstant(); // 2025–05–25T15:55:00Z
+System.out.println(zonedDateTime); // 2025–05–25T11:55–04:00[US/Eastern]
+System.out.println(instant);       // 2025–05–25T15:55:00Z</code></pre>
+</div>
+<p><em>(Note: <code>LocalDateTime</code> cannot be converted directly to <code>Instant</code> because it has no time zone.)</em></p>
+<h3 id="daylight-saving-time-u-s">Daylight Saving Time (U.S.)</h3>
+<ul><li><strong>Spring forward (March):</strong> 1:59 a.m. jumps to 3:00 a.m. (no 2:00–2:59 a.m.).</li><li><strong>Fall back (November):</strong> 1:00–1:59 a.m. happens twice.</li></ul>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> var date = LocalDate.of(2025, Month.MARCH, 9);
+var time = LocalTime.of(1, 30);
+var zone = ZoneId.of(&quot;US/Eastern&quot;);
+var dateTime = ZonedDateTime.of(date, time, zone);
+ 
+System.out.println(dateTime);  // 2025–03-09T01:30-05:00[US/Eastern]
+System.out.println(dateTime.getHour());   // 1
+System.out.println(dateTime.getOffset()); // -05:00
+ 
+dateTime = dateTime.plusHours(1);
+System.out.println(dateTime);  // 2025–03-09T03:30-04:00[US/Eastern]
+System.out.println(dateTime.getHour());   // 3
+System.out.println(dateTime.getOffset()); // -04:00</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var date = LocalDate.of(2025, Month.NOVEMBER, 2);
+var time = LocalTime.of(1, 30);
+var zone = ZoneId.of(&quot;US/Eastern&quot;);
+var dateTime = ZonedDateTime.of(date, time, zone);
+System.out.println(dateTime); // 2025-11-02T01:30-04:00[US/Eastern]
+ 
+dateTime = dateTime.plusHours(1);
+System.out.println(dateTime); // 2025-11-02T01:30-05:00[US/Eastern]
+ 
+dateTime = dateTime.plusHours(1);
+System.out.println(dateTime); // 2025-11-02T02:30-05:00[US/Eastern]</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var date = LocalDate.of(2025, Month.MARCH, 9);
+var time = LocalTime.of(2, 30);
+var zone = ZoneId.of(&quot;US/Eastern&quot;);
+var dateTime = ZonedDateTime.of(date, time, zone);
+System.out.println(dateTime);    // 2025–03–09T03:30–04:00[US/Eastern]</code></pre>
+</div>
+</section>
+<section class="note-card accent-cyan" id="7-quick-interview-takeaways">
+<h2 class="sec-title"><span class="sec-dot" style="background:#06b6d4"></span>7. Quick Interview Takeaways</h2>
+<ul><li><strong><code>String</code> is immutable</strong> (thread-safe, cacheable hash code, safe in String Pool); use <code>StringBuilder</code> when modifying text in loops.</li><li><strong>Always use <code>.equals()</code></strong> for <code>String</code> content (never <code>==</code>). <code>StringBuilder</code> does <strong>not</strong> override <code>equals()</code> — call <code>.toString().equals(...)</code>.</li><li><strong><code>equals()</code> and <code>hashCode()</code> contract</strong>: equal objects must return the same hash code.</li><li><strong><code>Arrays.equals()</code></strong> compares elements; <code>arr1.equals(arr2)</code> checks reference equality. Always <code>Arrays.sort()</code> before <code>Arrays.binarySearch()</code>.</li><li><strong>Use <code>BigDecimal</code></strong> (via <code>valueOf()</code> or <code>String</code> constructor) for money — avoid <code>double</code> floating-point errors.</li><li><strong><code>java.time</code> is immutable</strong> — always capture return values. <code>Period</code> = dates (Y/M/D), <code>Duration</code> = times (H/M/S/ns), <code>Instant</code> = UTC timestamp.</li></ul>
+</section>
+<section class="note-card accent-violet" id="8-hands-on-coding-tasks-src-ch04">
+<h2 class="sec-title"><span class="sec-dot" style="background:#8b5cf6"></span>8. Hands-on Coding Tasks (<code>src/ch04/</code>)</h2>
+<ol><li><a href="../src/ch04/Task1_StringBasics.java" class="inline-link"><code>Task1_StringBasics.java</code></a> — Concatenation, <code>length</code>, <code>charAt</code>, <code>substring</code>, <code>indexOf</code>, case, equality, search, <code>replace</code>, <code>strip</code>/<code>trim</code>, <code>isEmpty</code>/<code>isBlank</code>, <code>formatted</code>, chaining.</li><li><a href="../src/ch04/Task2_TextBlocksAndIndent.java" class="inline-link"><code>Task2_TextBlocksAndIndent.java</code></a> — Text blocks, <code>indent(+n / -n)</code>, <code>stripIndent()</code>, line-ending normalization.</li><li><a href="../src/ch04/Task3_StringBuilderLab.java" class="inline-link"><code>Task3_StringBuilderLab.java</code></a> — Constructors, <code>append</code>, <code>appendCodePoint</code>, <code>insert</code>, <code>delete</code>/<code>deleteCharAt</code>, <code>replace</code>, <code>reverse</code>, <code>substring</code>, <code>toString</code>, mutability vs equality.</li><li><a href="../src/ch04/Task4_ArraysPractice.java" class="inline-link"><code>Task4_ArraysPractice.java</code></a> — 1D &amp; jagged 2D arrays, loops, <code>Arrays.toString</code>, <code>sort</code>, <code>binarySearch</code>, <code>equals</code>, <code>compare</code>, <code>mismatch</code>, varargs.</li><li><a href="../src/ch04/Task5_MathAndBigDecimal.java" class="inline-link"><code>Task5_MathAndBigDecimal.java</code></a> — <code>Math.min/max/round/ceil/floor/pow/random</code>, <code>BigInteger</code>, <code>BigDecimal</code> money math vs <code>double</code>.</li><li><a href="../src/ch04/Task6_DateTimePractice.java" class="inline-link"><code>Task6_DateTimePractice.java</code></a> — <code>LocalDate</code>, <code>LocalTime</code>, <code>LocalDateTime</code>, <code>ZonedDateTime</code>, <code>Instant</code>, <code>plus</code>/<code>minus</code>/<code>with</code>/<code>at*</code>, <code>Period</code>, <code>Duration</code>, <code>ChronoUnit</code>, DST spring-forward.</li></ol>
+</section>
+
+      <div class="footer-nav">
+        <div></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="nav-btn" href="../quizzes/ch04-core-apis-quiz.html">Take Chapter 4 Quiz</a>
+          <a class="nav-btn" href="ch05-methods.html">Chapter 5: Methods →</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Theme toggle (persisted)
+    const root = document.documentElement;
+    const toggleBtn = document.getElementById("themeToggle");
+    function applyTheme(theme) {
+      root.setAttribute("data-theme", theme);
+      toggleBtn.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+      try { localStorage.setItem("ocp-notes-theme", theme); } catch {}
+    }
+    try {
+      const saved = localStorage.getItem("ocp-notes-theme");
+      if (saved === "light" || saved === "dark") applyTheme(saved);
+    } catch {}
+    toggleBtn.addEventListener("click", () => {
+      applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    // Copy button
+    function copyCode(btn) {
+      const code = btn.closest(".code-wrap").querySelector("pre code").textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = old), 1200);
+      });
+    }
+
+    // Lightweight Java syntax highlighter (safe single-pass regex)
+    const JAVA_TOKEN_RE = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*|"{3}[\s\S]*?"{3}|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:public|private|protected|static|final|void|return|if|else|for|while|new|class|package|import|throws|default|abstract|synchronized|native|strictfp|volatile|transient|extends|implements|boolean|byte|short|int|long|float|double|char|var|true|false|null)\b|\b(?:String|StringBuilder|StringBuffer|Object|CharSequence|Arrays|Math|BigInteger|BigDecimal|Integer|Long|Double|Float|Short|Character|Boolean|LocalDate|LocalTime|LocalDateTime|ZonedDateTime|ZoneId|Period|Duration|Instant|ChronoUnit|Month|Locale|List|ArrayList|System)\b|\b\d+(?:[._]\d+)*[LlFfDd]?\b)/g;
+
+    function highlightJavaBlock(el) {
+      const src = el.textContent;
+      const highlighted = highlightText(src);
+      // Visually dim textbook line number prefixes (e.g., "10: ")
+      el.innerHTML = highlighted.replace(/(^|\n)([ \t]*<span class="tok-num">\d+<\/span>:\s*)/g, '$1<span class="tok-ln">$2</span>');
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function highlightText(text) {
+      let out = "";
+      let last = 0;
+      JAVA_TOKEN_RE.lastIndex = 0;
+      let m;
+      while ((m = JAVA_TOKEN_RE.exec(text)) !== null) {
+        out += escapeHtml(text.slice(last, m.index));
+        const tok = m[0];
+        let cls = "tok-kw";
+        if (tok.startsWith("//") || tok.startsWith("/*")) cls = "tok-cmt";
+        else if (tok.startsWith('"') || tok.startsWith("'")) cls = "tok-str";
+        else if (/^\d/.test(tok)) cls = "tok-num";
+        else if (/^[A-Z]/.test(tok)) cls = "tok-type";
+        out += `<span class="${cls}">${escapeHtml(tok)}</span>`;
+        last = m.index + tok.length;
+      }
+      out += escapeHtml(text.slice(last));
+      return out;
+    }
+
+    document.querySelectorAll("code.language-java").forEach(highlightJavaBlock);
+
+    // Scroll spy for sidebar TOC
+    const tocLinks = [...document.querySelectorAll(".toc-link")];
+    const sections = tocLinks
+      .map(a => document.querySelector(a.getAttribute("href")))
+      .filter(Boolean);
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          tocLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id));
+        }
+      });
+    }, { rootMargin: "-15% 0px -75% 0px" });
+    sections.forEach(sec => io.observe(sec));
+  </script>
+</body>
+</html>

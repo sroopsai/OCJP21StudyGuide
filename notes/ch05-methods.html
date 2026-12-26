@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 5: Methods — OCP Java 21 Notes</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-elev: #121a30;
+      --card: #161f38;
+      --code-bg: #0d1326;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --border: #263354;
+      --link: #38bdf8;
+      --inline-code-bg: rgba(56, 189, 248, 0.14);
+      --inline-code-fg: #7dd3fc;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+      /* Syntax highlighting (dark) */
+      --tok-kw: #c084fc;
+      --tok-type: #38bdf8;
+      --tok-str: #34d399;
+      --tok-num: #fbbf24;
+      --tok-cmt: #64748b;
+      --tok-ln: #475569;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --code-bg: #0f172a;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --link: #0284c7;
+      --inline-code-bg: #e0f2fe;
+      --inline-code-fg: #0369a1;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 450px at 10% -5%, rgba(99, 102, 241, 0.16), transparent 60%),
+        radial-gradient(700px 400px at 90% 5%, rgba(6, 182, 212, 0.14), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.62;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #f59e0b 0%, #ec4899 52%, #8b5cf6 100%);
+      color: #fff;
+      padding: 40px 24px 36px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+    }
+
+    .hero-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(1.9rem, 4vw, 2.7rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      max-width: 680px;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 1.02rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: #fff;
+      background: rgba(15, 23, 42, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .hero-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(15, 23, 42, 0.48);
+    }
+
+    .hero-btn-solid {
+      background: #fff;
+      color: #0f172a;
+      border-color: #fff;
+    }
+
+    .hero-btn-solid:hover {
+      background: #f1f5f9;
+    }
+
+    .layout {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 26px 20px 64px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 18px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 14px;
+      max-height: calc(100vh - 36px);
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 10px 8px;
+    }
+
+    .toc-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.87rem;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .toc-link:hover,
+    .toc-link.active {
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .toc-h2 {
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .toc-h3 {
+      padding-left: 22px;
+      font-size: 0.82rem;
+    }
+
+    .toc-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .content {
+      min-width: 0;
+      display: grid;
+      gap: 20px;
+    }
+
+    .note-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid #38bdf8;
+    }
+
+    .accent-cyan { border-top-color: #06b6d4; }
+    .accent-violet { border-top-color: #8b5cf6; }
+    .accent-emerald { border-top-color: #10b981; }
+    .accent-amber { border-top-color: #f59e0b; }
+    .accent-rose { border-top-color: #f43f5e; }
+    .accent-sky { border-top-color: #38bdf8; }
+
+    .sec-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 14px;
+      font-size: 1.45rem;
+      letter-spacing: -0.015em;
+      scroll-margin-top: 20px;
+    }
+
+    .sec-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 1.15rem;
+      color: var(--text);
+      padding-bottom: 5px;
+      border-bottom: 1px dashed var(--border);
+      scroll-margin-top: 20px;
+    }
+
+    h4 {
+      margin: 18px 0 8px;
+      font-size: 1rem;
+      color: var(--link);
+    }
+
+    p { margin: 10px 0; }
+    ul, ol { margin: 10px 0; padding-left: 22px; }
+    li { margin: 4px 0; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--inline-code-bg);
+      color: var(--inline-code-fg);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .inline-link {
+      color: var(--link);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px dotted var(--link);
+    }
+
+    .inline-link:hover { opacity: 0.85; }
+
+    .code-wrap {
+      margin: 12px 0 16px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--code-bg);
+      border: 1px solid #263354;
+    }
+
+    .code-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      background: rgba(30, 41, 59, 0.85);
+      border-bottom: 1px solid #263354;
+      gap: 8px;
+    }
+
+    .code-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .code-lang {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+    }
+
+    .code-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-err {
+      background: rgba(244, 63, 94, 0.22);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.5);
+    }
+
+    .badge-warn {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+    }
+
+    .copy-btn {
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.52;
+      color: #e2e8f0;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      border-radius: 0;
+      font-size: inherit;
+    }
+
+    .tok-kw { color: var(--tok-kw); font-weight: 600; }
+    .tok-type { color: var(--tok-type); }
+    .tok-str { color: var(--tok-str); }
+    .tok-num { color: var(--tok-num); }
+    .tok-cmt { color: var(--tok-cmt); font-style: italic; }
+    .tok-ln { color: var(--tok-ln); user-select: none; }
+    .tok-ln .tok-num { color: var(--tok-ln); }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 10px 14px;
+      background: linear-gradient(90deg, rgba(99, 102, 241, 0.25), rgba(6, 182, 212, 0.22));
+      color: var(--text);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: rgba(148, 163, 184, 0.05);
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    .callout {
+      display: flex;
+      gap: 12px;
+      margin: 14px 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border-left: 4px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.09);
+    }
+
+    .callout-real {
+      border-left-color: #a855f7;
+      background: rgba(168, 85, 247, 0.1);
+    }
+
+    .callout-warn {
+      border-left-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .callout-tip {
+      border-left-color: #10b981;
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .callout-icon {
+      font-size: 1.25rem;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+
+    .callout-body p:first-child { margin-top: 0; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body ul { margin: 6px 0 0; }
+
+    .footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--link);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+        max-height: none;
+      }
+      .note-card {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <span class="hero-pill">OCP Java SE 21 &bull; Chapter 5</span>
+        <h1>Methods</h1>
+        <p>Signatures, Access Modifiers, final, Varargs, static, Initializers, Pass-by-Value & Overloading</p>
+      </div>
+      <div class="hero-actions">
+        <a class="hero-btn hero-btn-solid" href="../quizzes/ch05-methods-quiz.html">Take 15-Q Quiz</a>
+        <a class="hero-btn" href="../src/ch05/">Coding Tasks</a>
+        <button class="hero-btn" id="themeToggle" type="button">Light Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-title">On This Page</div>
+      <a class="toc-link toc-h2" href="#1-designing-methods"><span class="toc-dot" style="background:#06b6d4"></span>1. Designing Methods</a>
+<a class="toc-link toc-h3" href="#access-modifiers">Access Modifiers</a>
+<a class="toc-link toc-h3" href="#optional-specifiers">Optional Specifiers</a>
+<a class="toc-link toc-h3" href="#return-type">Return Type</a>
+<a class="toc-link toc-h3" href="#method-name">Method Name</a>
+<a class="toc-link toc-h3" href="#parameter-list">Parameter List</a>
+<a class="toc-link toc-h3" href="#method-signature">Method Signature</a>
+<a class="toc-link toc-h3" href="#exception-list">Exception List</a>
+<a class="toc-link toc-h3" href="#method-body">Method Body</a>
+<a class="toc-link toc-h2" href="#2-declaring-local-and-instance-variables"><span class="toc-dot" style="background:#8b5cf6"></span>2. Declaring Local and Instance Variables</a>
+<a class="toc-link toc-h3" href="#local-variable-modifiers-final">Local Variable Modifiers (final)</a>
+<a class="toc-link toc-h3" href="#effectively-final-variables">Effectively Final Variables</a>
+<a class="toc-link toc-h3" href="#instance-variable-modifiers">Instance Variable Modifiers</a>
+<a class="toc-link toc-h2" href="#3-working-with-varargs"><span class="toc-dot" style="background:#10b981"></span>3. Working with Varargs</a>
+<a class="toc-link toc-h2" href="#4-applying-access-modifiers"><span class="toc-dot" style="background:#f59e0b"></span>4. Applying Access Modifiers</a>
+<a class="toc-link toc-h3" href="#private-access">Private Access</a>
+<a class="toc-link toc-h3" href="#package-access">Package Access</a>
+<a class="toc-link toc-h3" href="#protected-access">Protected Access</a>
+<a class="toc-link toc-h3" href="#public-access">Public Access</a>
+<a class="toc-link toc-h3" href="#access-modifiers-summary-table">Access Modifiers Summary Table</a>
+<a class="toc-link toc-h2" href="#5-accessing-static-data"><span class="toc-dot" style="background:#f43f5e"></span>5. Accessing Static Data</a>
+<a class="toc-link toc-h3" href="#accessing-a-static-variable-or-method">Accessing a Static Variable or Method</a>
+<a class="toc-link toc-h3" href="#class-static-vs-instance-membership">Class (static) vs. Instance Membership</a>
+<a class="toc-link toc-h3" href="#static-variable-modifiers-static-final-constants">Static Variable Modifiers (static final Constants)</a>
+<a class="toc-link toc-h3" href="#static-initializers">Static Initializers</a>
+<a class="toc-link toc-h3" href="#static-imports">Static Imports</a>
+<a class="toc-link toc-h2" href="#6-passing-data-among-methods"><span class="toc-dot" style="background:#38bdf8"></span>6. Passing Data Among Methods</a>
+<a class="toc-link toc-h3" href="#returning-objects-don-t-ignore-return-values">Returning Objects (Don&#x27;t Ignore Return Values!)</a>
+<a class="toc-link toc-h2" href="#7-autoboxing-and-unboxing"><span class="toc-dot" style="background:#06b6d4"></span>7. Autoboxing and Unboxing</a>
+<a class="toc-link toc-h2" href="#8-overloading-methods"><span class="toc-dot" style="background:#8b5cf6"></span>8. Overloading Methods</a>
+<a class="toc-link toc-h3" href="#reference-types">Reference Types</a>
+<a class="toc-link toc-h3" href="#primitives">Primitives</a>
+<a class="toc-link toc-h3" href="#autoboxing">Autoboxing</a>
+<a class="toc-link toc-h3" href="#arrays">Arrays</a>
+<a class="toc-link toc-h3" href="#varargs">Varargs</a>
+<a class="toc-link toc-h3" href="#overload-resolution-order">Overload Resolution Order</a>
+<a class="toc-link toc-h2" href="#9-quick-interview-takeaways"><span class="toc-dot" style="background:#10b981"></span>9. Quick Interview Takeaways</a>
+<a class="toc-link toc-h2" href="#10-hands-on-coding-tasks-src-ch05"><span class="toc-dot" style="background:#f59e0b"></span>10. Hands-on Coding Tasks (src/ch05/)</a>
+    </aside>
+
+    <main class="content">
+      <section class="note-card accent-cyan" id="1-designing-methods">
+<h2 class="sec-title"><span class="sec-dot" style="background:#06b6d4"></span>1. Designing Methods</h2>
+<p>A <strong>method declaration</strong> specifies everything needed to call a method. The <strong>method signature</strong> is <strong>only</strong> the <strong>method name + parameter list</strong> (not the return type or access modifier).</p>
+<div class="table-wrap"><table><thead><tr><th>Element</th><th>Value in <code>nap()</code> example</th><th>Required?</th></tr></thead><tbody><tr><td>Access modifier</td><td><code>public</code></td><td>No</td></tr><tr><td>Optional specifier</td><td><code>final</code></td><td>No</td></tr><tr><td>Return type</td><td><code>void</code></td><td>Yes</td></tr><tr><td>Method name</td><td><code>nap</code></td><td>Yes</td></tr><tr><td>Parameter list</td><td><code>(int minutes)</code></td><td>Yes (can be <code>()</code>)</td></tr><tr><td>Method signature</td><td><code>nap(int minutes)</code></td><td>Yes</td></tr><tr><td>Exception list</td><td><code>throws InterruptedException</code></td><td>No</td></tr><tr><td>Method body</td><td><code>{ // take a nap }</code></td><td>Yes (except <code>abstract</code>)</td></tr></tbody></table></div>
+<p>Calling the method:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">nap(10);</code></pre>
+</div>
+<h3 id="access-modifiers">Access Modifiers</h3>
+<ol><li><strong><code>private</code></strong> — same class only.</li><li><strong>Package access</strong> (no keyword; also called <em>package-private</em> or <em>default access</em>) — same package only.</li><li><strong><code>protected</code></strong> — same package <strong>or</strong> subclasses.</li><li><strong><code>public</code></strong> — anywhere.</li></ol>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class ParkTrip {
+   public void skip1() {}
+   default void skip2() {} // DOES NOT COMPILE
+   void public skip3() {}  // DOES NOT COMPILE
+   void skip4() {}
+}</code></pre>
+</div>
+<h3 id="optional-specifiers">Optional Specifiers</h3>
+<p>Zero or more specifiers are allowed, and they can appear in any order <strong>before</strong> the return type (some combinations conflict, like <code>final</code> + <code>abstract</code>).</p>
+<div class="table-wrap"><table><thead><tr><th>Modifier</th><th>Description</th><th>Chapter</th></tr></thead><tbody><tr><td><code>static</code></td><td>Belongs to the class itself rather than an instance</td><td>Ch 5</td></tr><tr><td><code>abstract</code></td><td>Omits method body (in abstract class/interface)</td><td>Ch 6</td></tr><tr><td><code>final</code></td><td>Cannot be overridden in a subclass</td><td>Ch 6</td></tr><tr><td><code>default</code></td><td>Default implementation in an interface</td><td>Ch 7</td></tr><tr><td><code>synchronized</code></td><td>Used with multithreaded code</td><td>Ch 13</td></tr><tr><td><code>native</code></td><td>Interacts with another language (e.g., C++)</td><td>Out of scope</td></tr><tr><td><code>strictfp</code></td><td>Portable floating-point calculations</td><td>Out of scope</td></tr></tbody></table></div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Exercise {
+   public void bike1() {}
+   public final void bike2() {}
+   public static final void bike3() {}
+   public final static void bike4() {}
+   public modifier void bike5() {}       // DOES NOT COMPILE
+   public void final bike6() {}          // DOES NOT COMPILE
+   final public void bike7() {}
+}</code></pre>
+</div>
+<h3 id="return-type">Return Type</h3>
+<ul><li>Every method must declare a return type (<code>void</code> if returning nothing).</li><li><code>void</code> methods may use <code>return;</code> to exit early; non-<code>void</code> methods <strong>must</strong> return an assignable value on every code path.</li></ul>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public void swim(int distance) {
+   if(distance &lt;= 0) {
+      // Exit early, nothing to do!
+      return;
+   }
+   System.out.print(&quot;Fish is swimming &quot; + distance + &quot; meters&quot;);
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Hike {
+   public void hike1() {}
+   public void hike2() { return; }
+   public String hike3() { return &quot;&quot;; }
+   public String hike4() {}             // DOES NOT COMPILE
+   public hike5() {}                    // DOES NOT COMPILE
+   public String int hike6() { }        // DOES NOT COMPILE
+   String hike7(int a) {                // DOES NOT COMPILE
+      if (1 &lt; 2) return &quot;orange&quot;;
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">   String hike8(int a) {
+      if (1 &lt; 2) return &quot;orange&quot;;
+      return &quot;apple&quot;;                   // COMPILER WARNING
+   }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Measurement {
+   int getHeight1() {
+      int temp = 9;
+      return temp;
+   }
+   int getHeight2() {
+      int temp = 9L;  // DOES NOT COMPILE
+      return temp;
+   }
+   int getHeight3() {
+      long temp = 9L;
+      return temp;    // DOES NOT COMPILE
+   }
+}</code></pre>
+</div>
+<h3 id="method-name">Method Name</h3>
+<p>Letters, digits, currency symbols, or <code>_</code>; cannot start with a digit, be a reserved word, or be a lone <code>_</code>.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class BeachTrip {
+   public void jog1() {}
+   public void 2jog() {}   // DOES NOT COMPILE
+   public jog3 void() {}   // DOES NOT COMPILE
+   public void Jog_$() {}
+   public _() {}           // DOES NOT COMPILE
+   public void() {}        // DOES NOT COMPILE
+}</code></pre>
+</div>
+<h3 id="parameter-list">Parameter List</h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Sleep {
+   void nap() {}
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> public class PhysicalEducation {
+   public void run1() {}
+   public void run2 {}                // DOES NOT COMPILE
+   public void run3(int a) {}
+   public void run4(int a; int b) {}  // DOES NOT COMPILE
+   public void run5(int a, int b) {}
+}</code></pre>
+</div>
+<h3 id="method-signature">Method Signature</h3>
+<p>Parameter <strong>names</strong> are ignored — only <strong>method name + parameter types &amp; order</strong> matter.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">// DOES NOT COMPILE
+public class Trip {
+   public void visitZoo(String name, int waitTime) {}
+   public void visitZoo(String attraction, int rainFall) {}
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Trip {
+   public void visitZoo(String name, int waitTime) {}
+   public void visitZoo(int rainFall, String attraction) {}
+}</code></pre>
+</div>
+<h3 id="exception-list">Exception List</h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-warn">EXCEPTION</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class ZooMonorail {
+   public void zeroExceptions() {}
+ 
+   public void oneException() throws IllegalArgumentException {}
+ 
+   public void twoExceptions() throws
+      IllegalArgumentException, InterruptedException {}
+}</code></pre>
+</div>
+<h3 id="method-body">Method Body</h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Bird {
+   public void fly1() {}
+   public void fly2()        // DOES NOT COMPILE
+   public void fly3(int a) { int name = 5; }
+}</code></pre>
+</div>
+</section>
+<section class="note-card accent-violet" id="2-declaring-local-and-instance-variables">
+<h2 class="sec-title"><span class="sec-dot" style="background:#8b5cf6"></span>2. Declaring Local and Instance Variables</h2>
+<ul><li><strong>Local variables:</strong> declared inside a method/block; destroyed when the block exits.</li><li><strong>Instance variables:</strong> members of a class; exist per object instance.</li></ul>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Lion {
+   int hunger = 4;
+ 
+   public int feedZooAnimals() {
+      int snack = 10;  // Local variable
+      if(snack&gt; 4) {
+         long dinnerTime = snack++;
+         hunger--;
+      }
+      return snack;
+   }
+}</code></pre>
+</div>
+<h3 id="local-variable-modifiers-final">Local Variable Modifiers (<code>final</code>)</h3>
+<p><code>final</code> is the <strong>only</strong> modifier allowed on local variables. It prevents <strong>reassigning the variable/reference</strong>, not mutating the referenced object&#x27;s contents.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public void zooAnimalCheckup(boolean isWeekend) {
+   final int rest;
+   if(isWeekend) rest = 5; else rest = 20;
+   System.out.print(rest);
+ 
+   final var giraffe = new Animal();
+   final int[] friends = new int[5];
+ 
+   rest = 10;               // DOES NOT COMPILE
+   giraffe = new Animal();  // DOES NOT COMPILE
+   friends = null;          // DOES NOT COMPILE
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public void zooAnimalCheckup(boolean isWeekend) {
+   final int rest;
+   if(isWeekend) rest = 5;
+   System.out.print(rest);  // DOES NOT COMPILE
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public void zooAnimalCheckup() {
+   final int rest = 5;
+   final Animal giraffe = new Animal();
+   final int[] friends = new int[5];
+ 
+   giraffe.setName(&quot;George&quot;);
+   friends[2] = 2;
+}</code></pre>
+</div>
+<h3 id="effectively-final-variables">Effectively Final Variables</h3>
+<p>A local variable (or parameter) that is <strong>never reassigned after being initialized</strong>. Quick test: add <code>final</code> — if it still compiles, it&#x27;s effectively final. (Required when referenced inside lambdas and local classes.)</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">11: public String zooFriends() {
+12:    String name = &quot;Harry the Hippo&quot;;
+13:    var size = 10;
+14:    boolean wet;
+15:    if(size&gt; 100) size++;
+16:    name.substring(0);
+17:    wet = true;
+18:    return name;
+19: }</code></pre>
+</div>
+<p><code>name</code> and <code>wet</code> are effectively final; <code>size</code> is <strong>not</strong>.</p>
+<h3 id="instance-variable-modifiers">Instance Variable Modifiers</h3>
+<div class="table-wrap"><table><thead><tr><th>Modifier</th><th>Description</th><th>Chapter</th></tr></thead><tbody><tr><td><code>final</code></td><td>Must be initialized exactly once per instance</td><td>Ch 5</td></tr><tr><td><code>volatile</code></td><td>Value may be modified by other threads</td><td>Ch 13</td></tr><tr><td><code>transient</code></td><td>Exclude from serialization</td><td>Ch 14</td></tr></tbody></table></div>
+<p><code>final</code> instance variables do <strong>not</strong> get default values — assign at declaration, in an instance initializer, or in every constructor.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class PolarBear {
+   final int age = 10;
+   final int fishEaten;
+   final String name;
+ 
+   { fishEaten = 10; }
+ 
+   public PolarBear() {
+      name = &quot;Robert&quot;;
+   }
+}</code></pre>
+</div>
+</section>
+<section class="note-card accent-emerald" id="3-working-with-varargs">
+<h2 class="sec-title"><span class="sec-dot" style="background:#10b981"></span>3. Working with Varargs</h2>
+<p>Rules:</p>
+<ol><li>At most <strong>one</strong> varargs parameter per method.</li><li>It must be the <strong>last</strong> parameter.</li></ol>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class VisitAttractions {
+   public void walk1(int… steps) {}
+   public void walk2(int start, int… steps) {}
+   public void walk3(int… steps, int start) {}     // DOES NOT COMPILE
+   public void walk4(int… start, int… steps) {}  // DOES NOT COMPILE
+}</code></pre>
+</div>
+<p>Calling with an array or list of values (or omitting it for an empty array):</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">// Pass an array
+int[] data = new int[] {1, 2, 3};
+walk1(data);
+ 
+// Pass a list of values
+walk1(1,2,3);</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public void walk1(int… steps) {
+   int[] step2 = steps;     // Not necessary, but shows steps is of type int[]
+   System.out.print(step2.length);
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">walk1();</code></pre>
+</div>
+<p>Accessing elements like an array:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">16: public static void run(int… steps) {
+17:    System.out.print(steps[1]);
+18: }
+19: public static void main(String[] args) {
+20:    run(11, 77);     // 77
+21: }</code></pre>
+</div>
+<p>Combining varargs with other parameters:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">1:  public class DogWalker {
+2:     public static void walkDog(int start, int… steps) {
+3:        System.out.println(steps.length);
+4:     }
+5:     public static void main(String[] args) {
+6:        walkDog(1);                    // 0
+7:        walkDog(1, 2);                 // 1
+8:        walkDog(1, 2, 3);              // 2
+9:        walkDog(1, new int[] {4, 5});  // 2
+10:    } }</code></pre>
+</div>
+<p>Passing <code>null</code> explicitly compiles, then throws <code>NullPointerException</code> when reading <code>steps.length</code>:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-warn">EXCEPTION</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">walkDog(1, null);     // Triggers NullPointerException in walkDog()</code></pre>
+</div>
+</section>
+<section class="note-card accent-amber" id="4-applying-access-modifiers">
+<h2 class="sec-title"><span class="sec-dot" style="background:#f59e0b"></span>4. Applying Access Modifiers</h2>
+<h3 id="private-access">Private Access</h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">1: package pond.duck;
+2: public class FatherDuck {
+3:    private String noise = &quot;quack&quot;;
+4:    private void quack() {
+5:       System.out.print(noise);         // private access is ok
+6:    }
+7: }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">1: package pond.duck;
+2: public class BadDuckling {
+3:    public void makeNoise() {
+4:       var duck = new FatherDuck();
+5:       duck.quack();                    // DOES NOT COMPILE
+6:       System.out.print(duck.noise);    // DOES NOT COMPILE
+7:    }
+8: }</code></pre>
+</div>
+<h3 id="package-access">Package Access</h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">package pond.duck;
+public class MotherDuck {
+   String noise = &quot;quack&quot;;
+   void quack() {
+      System.out.print(noise);            // package access is ok
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">package pond.duck;
+public class GoodDuckling {
+   public void makeNoise() {
+      var duck = new MotherDuck();
+      duck.quack();                       // package access is ok
+      System.out.print(duck.noise);       // package access is ok
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">package pond.swan;
+import pond.duck.MotherDuck;              // import another package
+public class BadCygnet {
+   public void makeNoise() {
+      var duck = new MotherDuck();
+      duck.quack();                       // DOES NOT COMPILE
+      System.out.print(duck.noise);       // DOES NOT COMPILE
+   }
+}</code></pre>
+</div>
+<h3 id="protected-access">Protected Access</h3>
+<p>Same package <strong>or</strong> subclass — when accessing through a variable reference from a different package, the <strong>reference type</strong> must be the subclass (or a subtype of it).</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Fish {}
+ 
+public class ClownFish extends Fish {}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">package pond.shore;
+public class Bird {
+   protected String text = &quot;floating&quot;;
+   protected void floatInWater() {               
+      System.out.print(text);         // protected access is ok
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">package pond.goose;                   // Different package than Bird
+import pond.shore.Bird;
+public class Gosling extends Bird {   // Gosling is a subclass of Bird
+   public void swim() {
+      floatInWater();                 // protected access is ok
+      System.out.print(text);         // protected access is ok
+   }
+   public static void main(String[] args) {
+      new Gosling().swim();
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">package pond.shore;                      // Same package as Bird
+public class BirdWatcher {
+   public void watchBird() {
+      Bird bird = new Bird();
+      bird.floatInWater();               // protected access is ok
+      System.out.print(bird.text);       // protected access is ok
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">package pond.inland;                     // Different package than Bird
+import pond.shore.Bird;
+public class BirdWatcherFromAfar {       // Not a subclass of Bird
+   public void watchBird() {
+      Bird bird = new Bird();
+      bird.floatInWater();               // DOES NOT COMPILE
+      System.out.print(bird.text);       // DOES NOT COMPILE
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">1:  package pond.swan;                   // Different package than Bird
+2:  import pond.shore.Bird;
+3:  public class Swan extends Bird {     // Swan is a subclass of Bird
+4:     public void swim() {
+5:        floatInWater();                // protected access is ok
+6:        System.out.print(text);        // protected access is ok
+7:     }
+8:     public void helpOtherSwanSwim() {
+9:        Swan other = new Swan();
+10:       other.floatInWater();          // subclass access to superclass
+11:       System.out.print(other.text);  // subclass access to superclass
+12:    }
+13:    public void helpOtherBirdSwim() {
+14:       Bird other = new Bird();
+15:       other.floatInWater();          // DOES NOT COMPILE
+16:       System.out.print(other.text);  // DOES NOT COMPILE
+17:    } 
+18: }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">package pond.goose;
+import pond.shore.Bird;
+public class Goose extends Bird {
+   public void helpGooseSwim() {
+      Goose other = new Goose();
+      other.floatInWater();
+      System.out.print(other.text);
+   }
+   public void helpOtherGooseSwim() {
+      Bird other = new Goose();
+      other.floatInWater();           // DOES NOT COMPILE
+      System.out.print(other.text);   // DOES NOT COMPILE
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">package pond.duck;
+import pond.goose.Goose;
+public class GooseWatcher {
+   public void watch() {
+      Goose goose = new Goose();
+      goose.floatInWater();     // DOES NOT COMPILE
+   }
+}</code></pre>
+</div>
+<h3 id="public-access">Public Access</h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">package pond.duck;
+public class DuckTeacher {
+   public String name = &quot;helpful&quot;;
+   public void swim() {
+      System.out.print(name);             // public access is ok
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">package pond.goose;
+import pond.duck.DuckTeacher;
+public class LostDuckling {
+   public void swim() {
+      var teacher = new DuckTeacher();
+      teacher.swim();                                  // allowed
+      System.out.print(&quot;Thanks &quot; + teacher.name);       // allowed
+   }
+}</code></pre>
+</div>
+<h3 id="access-modifiers-summary-table">Access Modifiers Summary Table</h3>
+<div class="table-wrap"><table><thead><tr><th>A method in ______ can access a ______ member:</th><th><code>private</code></th><th>package</th><th><code>protected</code></th><th><code>public</code></th></tr></thead><tbody><tr><td>The same class</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Another class in the same package</td><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>A subclass in a different package</td><td>No</td><td>No</td><td>Yes</td><td>Yes</td></tr><tr><td>An unrelated class in a different package</td><td>No</td><td>No</td><td>No</td><td>Yes</td></tr></tbody></table></div>
+</section>
+<section class="note-card accent-rose" id="5-accessing-static-data">
+<h2 class="sec-title"><span class="sec-dot" style="background:#f43f5e"></span>5. Accessing Static Data</h2>
+<p><code>static</code> members belong to the <strong>class</strong>, shared across all instances — great for utility methods and shared state (like counters or constants).</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Penguin {
+   String name;
+   static String nameOfTallestPenguin;
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public static void main(String[] unused) {
+   var p1 = new Penguin();
+   p1.name = &quot;Lilly&quot;;
+   p1.nameOfTallestPenguin = &quot;Lilly&quot;;
+   var p2 = new Penguin();
+   p2.name = &quot;Willy&quot;;
+   p2.nameOfTallestPenguin = &quot;Willy&quot;;
+ 
+   System.out.println(p1.name);                  // Lilly
+   System.out.println(p1.nameOfTallestPenguin);  // Willy
+   System.out.println(p2.name);                  // Willy
+   System.out.println(p2.nameOfTallestPenguin);  // Willy
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Koala {
+   public static int count = 0;               // static variable
+   public static void main(String[] args) {   // static method
+      System.out.print(count);
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class KoalaTester {
+   public static void main(String[] args) {
+      Koala.main(new String[0]);          // call static method
+   }
+}</code></pre>
+</div>
+<h3 id="accessing-a-static-variable-or-method">Accessing a Static Variable or Method</h3>
+<p>Prefer <code>ClassName.member</code>. Calling via a reference variable checks only the <strong>reference type</strong> — even if the reference is <code>null</code> (no <code>NullPointerException</code>!).</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Snake {
+   public static long hiss = 2;
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">System.out.println(Snake.hiss);</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">5: Snake s = new Snake();
+6: System.out.println(s.hiss);  // s is a Snake
+7: s = null;
+8: System.out.println(s.hiss);  // s is still a Snake</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">Snake.hiss = 4;
+Snake snake1 = new Snake();
+Snake snake2 = new Snake();
+snake1.hiss = 6;
+snake2.hiss = 5;
+System.out.println(Snake.hiss);</code></pre>
+</div>
+<p>Output: <code>5</code>.</p>
+<h3 id="class-static-vs-instance-membership">Class (<code>static</code>) vs. Instance Membership</h3>
+<p>A <code>static</code> method <strong>cannot</strong> call an instance method or read an instance variable directly without an object reference.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class MantaRay {
+   private String name = &quot;Sammy&quot;;
+   public static void first() {  }
+   public static void second() {  }
+   public void third() {  System.out.print(name); }
+   public static void main(String args[]) {
+      first();
+      second();
+      third();          // DOES NOT COMPILE
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">   public static void third() {  System.out.print(name); }  // DOES NOT COMPILE</code></pre>
+</div>
+<p>Fix 1 (make <code>name</code> static):</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class MantaRay {
+   private static String name = &quot;Sammy&quot;;
+   …
+   public static void third() {  System.out.print(name); }
+   …
+}</code></pre>
+</div>
+<p>Fix 2 (instantiate an object):</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class MantaRay {
+   private String name = &quot;Sammy&quot;;
+   …
+   public void third() {  System.out.print(name); }
+   public static void main(String args[]) {
+      …
+      var ray = new MantaRay();
+      ray.third();
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Giraffe {
+   public void eat(Giraffe g) {}
+   public void drink() {};
+   public static void allGiraffeGoHome(Giraffe g) {}
+   public static void allGiraffeComeOut() {}
+}</code></pre>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Calling</th><th>Legal?</th></tr></thead><tbody><tr><td><code>allGiraffeGoHome()</code> (<code>static</code>)</td><td><code>allGiraffeComeOut()</code> (<code>static</code>)</td><td>Yes</td></tr><tr><td><code>allGiraffeGoHome()</code> (<code>static</code>)</td><td><code>drink()</code> (instance)</td><td>No</td></tr><tr><td><code>allGiraffeGoHome()</code> (<code>static</code>)</td><td><code>g.eat()</code> (instance via ref)</td><td>Yes</td></tr><tr><td><code>eat()</code> (instance)</td><td><code>allGiraffeComeOut()</code> (<code>static</code>)</td><td>Yes</td></tr><tr><td><code>eat()</code> (instance)</td><td><code>drink()</code> (instance)</td><td>Yes</td></tr><tr><td><code>eat()</code> (instance)</td><td><code>g.eat()</code> (instance via ref)</td><td>Yes</td></tr></tbody></table></div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">1:  public class Gorilla {
+2:     public static int count;
+3:     public static void addGorilla() { count++; }
+4:     public void babyGorilla() { count++; }
+5:     public void announceBabies() {
+6:        addGorilla();
+7:        babyGorilla();
+8:     }
+9:     public static void announceBabiesToEveryone() {
+10:       addGorilla();
+11:       babyGorilla();     // DOES NOT COMPILE
+12:    }
+13:    public int total;
+14:    public static double average
+15:       = total / count;  // DOES NOT COMPILE
+16: }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Counter {
+   private static int count;
+   public Counter() { count++; }
+   public static void main(String[] args) {
+      Counter c1 = new Counter();
+      Counter c2 = new Counter();
+      Counter c3 = new Counter();
+      System.out.println(count);     // 3
+   }
+}</code></pre>
+</div>
+<h3 id="static-variable-modifiers-static-final-constants">Static Variable Modifiers (<code>static final</code> Constants)</h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class ZooPen {
+   private static final int NUM_BUCKETS = 45;
+   public static void main(String[] args) {
+      NUM_BUCKETS = 5;  // DOES NOT COMPILE
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">import java.util.*;
+public class ZooInventoryManager {
+   private static final String[] treats = new String[10];
+   public static void main(String[] args) {
+      treats[0] = &quot;popcorn&quot;;
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Panda {
+   final static String name = &quot;Ronda&quot;;
+   static final int bamboo;
+   static final double height; // DOES NOT COMPILE
+   static { bamboo = 5;}
+}</code></pre>
+</div>
+<h3 id="static-initializers">Static Initializers</h3>
+<p>Run <strong>once</strong>, when the class is first loaded, in the order defined.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">private static final int NUM_SECONDS_PER_MINUTE;
+private static final int NUM_MINUTES_PER_HOUR;
+private static final int NUM_SECONDS_PER_HOUR;
+static {
+   NUM_SECONDS_PER_MINUTE = 60;
+   NUM_MINUTES_PER_HOUR = 60;
+}
+static {
+   NUM_SECONDS_PER_HOUR
+      = NUM_SECONDS_PER_MINUTE * NUM_MINUTES_PER_HOUR;
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">14: private static int one;
+15: private static final int two;
+16: private static final int three = 3;
+17: private static final int four;    // DOES NOT COMPILE
+18: static {
+19:    one = 1;
+20:    two = 2;
+21:    three = 3;                     // DOES NOT COMPILE
+22:    two = 4;                       // DOES NOT COMPILE
+23: }</code></pre>
+</div>
+<div class="callout callout-real"><span class="callout-icon">🚀</span><div class="callout-body"><p><strong>Real World Tip:</strong> Use static initializers sparingly — mainly when a <code>static final</code> field needs multi-line setup (e.g., building a map/list). Keep all setup in one block so order is obvious.</p></div></div>
+<h3 id="static-imports">Static Imports</h3>
+<p>Regular <code>import</code> imports <strong>classes</strong>; <code>import static</code> imports <strong>static members</strong> (methods/variables).</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">import java.util.ArrayList;
+import java.util.*;</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">import java.util.List;
+import java.util.Arrays;
+public class Imports {
+   public static void main(String[] args) {
+      List&lt;String&gt; list = Arrays.asList(&quot;one&quot;, &quot;two&quot;);
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">import java.util.List;
+import static java.util.Arrays.asList;          // static import
+public class ZooParking {
+   public static void main(String[] args) {
+      List&lt;String&gt; list = asList(&quot;one&quot;, &quot;two&quot;); // No Arrays. prefix
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">1: import static java.util.Arrays;       // DOES NOT COMPILE
+2: import static java.util.Arrays.asList;
+3: static import java.util.Arrays.*;     // DOES NOT COMPILE
+4: public class BadZooParking {
+5:    public static void main(String[] args) {
+6:       Arrays.asList(&quot;one&quot;);           // DOES NOT COMPILE
+7:    }
+8: }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">import static zoo.A.TYPE;
+import static zoo.B.TYPE;     // DOES NOT COMPILE</code></pre>
+</div>
+</section>
+<section class="note-card accent-sky" id="6-passing-data-among-methods">
+<h2 class="sec-title"><span class="sec-dot" style="background:#38bdf8"></span>6. Passing Data Among Methods</h2>
+<p>Java is <strong>always pass-by-value</strong>: methods receive a <strong>copy</strong> of the variable (primitive value or object reference).</p>
+<ul><li>Reassigning a parameter never changes the caller&#x27;s variable.</li><li>Calling mutating methods on an object parameter <strong>does</strong> mutate the shared object.</li></ul>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">2: public static void main(String[] args) {
+3:    int num = 4;
+4:    newNumber(num);
+5:    System.out.print(num);     // 4
+6: }
+7: public static void newNumber(int num) {
+8:    num = 8;
+9: }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Dog {
+   public static void main(String[] args) {
+      String name = &quot;Webby&quot;;
+      speak(name);
+      System.out.print(name);
+   }
+   public static void speak(String name) {
+      name = &quot;Georgette&quot;;
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Dog {
+   public static void main(String[] args) {
+      var name = new StringBuilder(&quot;Webby&quot;);
+      speak(name);
+      System.out.print(name);   // WebbyGeorgette
+   }
+   public static void speak(StringBuilder s) {
+      s.append(&quot;Georgette&quot;);
+   }
+}</code></pre>
+</div>
+<div class="callout callout-tip"><span class="callout-icon">💡</span><div class="callout-body"><p><strong>Pass-by-Value vs. Pass-by-Reference:</strong></p></div></div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> public static void main(String[] args) {
+   int original1 = 1;
+   int original2 = 2;
+   swap(original1, original2);
+   System.out.println(original1);   // 1
+   System.out.println(original2);   // 2
+}
+public static void swap(int a, int b) {
+   int temp = a;
+   a = b;
+   b = temp;
+}</code></pre>
+</div>
+<h3 id="returning-objects-don-t-ignore-return-values">Returning Objects (Don&#x27;t Ignore Return Values!)</h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">1:  public class ZooTickets {
+2:     public static void main(String[] args) {
+3:        int tickets = 2;                          // tickets = 2
+4:        String guests = &quot;abc&quot;;                    // guests  = abc
+5:        addTickets(tickets);                      // tickets = 2
+6:        guests = addGuests(guests);               // guests  = abcd
+7:        System.out.println(tickets + guests);     // 2abcd
+8:     }
+9:     public static int addTickets(int tickets) {
+10:       tickets++;
+11:       return tickets;
+12:    }
+13:    public static String addGuests(String guests) {
+14:       guests += &quot;d&quot;;
+15:       return guests;
+16:    }
+17: }</code></pre>
+</div>
+</section>
+<section class="note-card accent-cyan" id="7-autoboxing-and-unboxing">
+<h2 class="sec-title"><span class="sec-dot" style="background:#06b6d4"></span>7. Autoboxing and Unboxing</h2>
+<p>Explicit conversion vs. automatic conversion:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">5: int quack = 5;
+6: Integer quackquack = Integer.valueOf(quack);  // Convert int to Integer
+7: int quackquackquack = quackquack.intValue();  // Convert Integer to int</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">5: int quack = 5;
+6: Integer quackquack = quack;        // Autoboxing
+7: int quackquackquack = quackquack;  // Unboxing</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">Short tail = 8;                        // Autoboxing
+Character p = Character.valueOf(&#x27;p&#x27;);
+char paw = p;                          // Unboxing
+Boolean nose = true;                   // Autoboxing
+Integer e = Integer.valueOf(9);
+long ears = e;                         // Unboxing, then implicit casting</code></pre>
+</div>
+<p>Java will <strong>widen OR autobox</strong>, <strong>not both at once</strong>. Unboxing <code>null</code> throws <code>NullPointerException</code>.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> Long badGorilla = 8;  // DOES NOT COMPILE</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-warn">EXCEPTION</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">10: Character elephant = null;
+11: char badElephant = elephant;   // NullPointerException</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Chimpanzee {
+   public void climb(long t) {}
+   public void swing(Integer u) {}
+   public void jump(int v) {}
+   public static void main(String[] args) {
+      var c = new Chimpanzee();
+      c.climb(123);
+      c.swing(123);
+      c.jump(123L);  // DOES NOT COMPILE
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Gorilla {
+   public void rest(Long x) {
+      System.out.print(&quot;long&quot;);
+   }
+   public static void main(String[] args) {
+      var g = new Gorilla();
+      g.rest(8);  // DOES NOT COMPILE
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">Integer[] openingHours     = { 9, 12 };
+Double[] temperaturesAtZoo = { 74.1, 93.2 };</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">Integer[] winterHours = { 10.5, 17.0 };  // DOES NOT COMPILE
+Double[] summerHours  = { 9, 21 };       // DOES NOT COMPILE</code></pre>
+</div>
+</section>
+<section class="note-card accent-violet" id="8-overloading-methods">
+<h2 class="sec-title"><span class="sec-dot" style="background:#8b5cf6"></span>8. Overloading Methods</h2>
+<p><strong>Overloading</strong> = same method name in the same class, <strong>different parameter list</strong> (return type, access modifier, <code>static</code>, and <code>throws</code> can differ, or stay the same, but cannot be the <em>only</em> difference).</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-warn">EXCEPTION</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Falcon {
+   public void fly(int numMiles) {}
+   public void fly(short numFeet) {}
+   public boolean fly() { return false; }
+   void fly(int numMiles, short numFeet) {}
+   public void fly(short numFeet, int numMiles) throws Exception {}
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Eagle {
+   public void fly(int numMiles) {}
+   public int fly(int numMiles) { return 1; }     // DOES NOT COMPILE
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Hawk {
+   public void fly(int numMiles) {}
+   public static void fly(int numMiles) {}     // DOES NOT COMPILE
+   public void fly(int numKilometers) {}       // DOES NOT COMPILE
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Dove {
+   public void fly(int numMiles) {
+      System.out.println(&quot;int&quot;);
+   }
+   public void fly(short numFeet) {
+      System.out.println(&quot;short&quot;);
+   }
+}</code></pre>
+</div>
+<h3 id="reference-types">Reference Types</h3>
+<p>Java picks the most specific matching type:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Pelican {
+   public void fly(String s) {
+      System.out.print(&quot;string&quot;);
+   }
+ 
+   public void fly(Object o) {
+      System.out.print(&quot;object&quot;);
+   }
+   public static void main(String[] args) {
+      var p = new Pelican();
+      p.fly(&quot;test&quot;);
+      System.out.print(&quot;-&quot;);
+      p.fly(56);
+   }
+}</code></pre>
+</div>
+<p>Output: <code>string-object</code>.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">import java.time.*;
+import java.util.*;
+public class Parrot {
+   public static void print(List&lt;Integer&gt; i) {
+      System.out.print(&quot;I&quot;);
+   }
+   public static void print(CharSequence c) {
+      System.out.print(&quot;C&quot;);
+   }
+   public static void print(Object o) {
+      System.out.print(&quot;O&quot;);
+   }
+   public static void main(String[] args){
+      print(&quot;abc&quot;);
+      print(Arrays.asList(3));
+      print(LocalDate.of(2019, Month.JULY, 4));
+   }
+}</code></pre>
+</div>
+<p>Output: <code>CIO</code>.</p>
+<h3 id="primitives">Primitives</h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Ostrich {
+   public void fly(int i) {
+      System.out.print(&quot;int&quot;);
+   }
+   public void fly(long l) {
+      System.out.print(&quot;long&quot;);
+   }
+   public static void main(String[] args) {
+      var p = new Ostrich();
+      p.fly(123);
+      System.out.print(&quot;-&quot;);
+      p.fly(123L);
+   }
+}</code></pre>
+</div>
+<p>Output: <code>int-long</code>.</p>
+<h3 id="autoboxing">Autoboxing</h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Kiwi {
+   public void fly(int numMiles) {}
+   public void fly(Integer numMiles) {}
+}</code></pre>
+</div>
+<p><code>fly(3)</code> chooses <code>int</code> over <code>Integer</code> (exact match beats autoboxing).</p>
+<h3 id="arrays">Arrays</h3>
+<p>Arrays do <strong>not</strong> autobox element types:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public static void walk(int[] ints) {}
+public static void walk(Integer[] integers) {}</code></pre>
+</div>
+<h3 id="varargs">Varargs</h3>
+<p><code>int[]</code> and <code>int...</code> have the <strong>same</strong> signature (cannot both be declared as overloads in the same class):</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Toucan {
+   public void fly(int[] lengths) {}
+   public void fly(int… lengths) {}     // DOES NOT COMPILE
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">fly(new int[] { 1, 2, 3 });  // Allowed to call either fly() method</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">fly(1, 2, 3);  // Allowed to call only the fly() method using varargs</code></pre>
+</div>
+<h3 id="overload-resolution-order">Overload Resolution Order</h3>
+<div class="table-wrap"><table><thead><tr><th>Priority</th><th>Example chosen for <code>glide(1, 2)</code></th></tr></thead><tbody><tr><td>1. Exact match by type</td><td><code>String glide(int i, int j)</code></td></tr><tr><td>2. Larger primitive type</td><td><code>String glide(long i, long j)</code></td></tr><tr><td>3. Autoboxed type</td><td><code>String glide(Integer i, Integer j)</code></td></tr><tr><td>4. Varargs</td><td><code>String glide(int… nums)</code></td></tr></tbody></table></div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Glider {
+   public static String glide(String s) {
+      return &quot;1&quot;;
+   }
+   public static String glide(String… s) {
+      return &quot;2&quot;;
+   }
+   public static String glide(Object o) {
+      return &quot;3&quot;;
+   }
+   public static String glide(String s, String t) {
+      return &quot;4&quot;;
+   }
+   public static void main(String[] args) {
+      System.out.print(glide(&quot;a&quot;));
+      System.out.print(glide(&quot;a&quot;, &quot;b&quot;));
+      System.out.print(glide(&quot;a&quot;, &quot;b&quot;, &quot;c&quot;));
+   }
+}</code></pre>
+</div>
+<p>Output: <code>142</code>.</p>
+</section>
+<section class="note-card accent-emerald" id="9-quick-interview-takeaways">
+<h2 class="sec-title"><span class="sec-dot" style="background:#10b981"></span>9. Quick Interview Takeaways</h2>
+<ul><li><strong>Method signature</strong> = <strong>method name + parameter list</strong> (return type and access modifiers are <em>not</em> part of it).</li><li><strong>Access modifiers:</strong> <code>private</code> → package-private (no keyword) → <code>protected</code> (package + subclasses) → <code>public</code>.</li><li><strong><code>final</code> vs. immutability:</strong> <code>final</code> locks the <em>variable/reference</em>, not the object&#x27;s internal state. <strong>Effectively final</strong> local variables are required by lambdas.</li><li><strong>Java is always pass-by-value</strong> — reassigning a parameter never changes the caller&#x27;s variable; mutating the object via its reference does.</li><li><strong><code>static</code></strong> belongs to the class and can&#x27;t access instance members directly without an instance; <code>static { }</code> runs once when the class loads.</li><li><strong>Autoboxing/unboxing:</strong> Watch out for <code>NullPointerException</code> when unboxing <code>null</code>.</li><li><strong>Overloading order:</strong> Exact match → wider primitive → autoboxing → varargs.</li></ul>
+</section>
+<section class="note-card accent-amber" id="10-hands-on-coding-tasks-src-ch05">
+<h2 class="sec-title"><span class="sec-dot" style="background:#f59e0b"></span>10. Hands-on Coding Tasks (<code>src/ch05/</code>)</h2>
+<ol><li><a href="../src/ch05/Task1_MethodSignaturesAndReturn.java" class="inline-link"><code>Task1_MethodSignaturesAndReturn.java</code></a> — Access modifiers, specifiers, <code>void</code> early return, return values, method signatures.</li><li><a href="../src/ch05/Task2_FinalAndEffectivelyFinal.java" class="inline-link"><code>Task2_FinalAndEffectivelyFinal.java</code></a> — Blank <code>final</code> local variable, mutating <code>final</code> references, effectively final check, <code>final</code> instance fields.</li><li><a href="../src/ch05/Task3_VarargsPractice.java" class="inline-link"><code>Task3_VarargsPractice.java</code></a> — Varargs rules, 0/many/array args, combining regular + varargs params.</li><li><a href="../src/ch05/Task4_StaticVsInstance.java" class="inline-link"><code>Task4_StaticVsInstance.java</code></a> — Shared <code>static</code> counter, <code>static final</code> constants, <code>static { }</code> initializer, <code>import static</code>, static vs instance calls.</li><li><a href="../src/ch05/Task5_PassByValueAndBoxing.java" class="inline-link"><code>Task5_PassByValueAndBoxing.java</code></a> — Pass-by-value swap, <code>String</code> vs <code>StringBuilder</code>, ignored return values, autoboxing/unboxing &amp; safe null handling.</li><li><a href="../src/ch05/Task6_MethodOverloading.java" class="inline-link"><code>Task6_MethodOverloading.java</code></a> — Overloading by type/count/order and verifying Java&#x27;s resolution priority order.</li></ol>
+</section>
+
+      <div class="footer-nav">
+        <div><a class="nav-btn" href="ch04-core-apis.html">← Chapter 4: Core APIs</a></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="nav-btn" href="../quizzes/ch05-methods-quiz.html">Take Chapter 5 Quiz</a>
+          <a class="nav-btn" href="ch06-class-design.html">Chapter 6: Class Design →</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Theme toggle (persisted)
+    const root = document.documentElement;
+    const toggleBtn = document.getElementById("themeToggle");
+    function applyTheme(theme) {
+      root.setAttribute("data-theme", theme);
+      toggleBtn.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+      try { localStorage.setItem("ocp-notes-theme", theme); } catch {}
+    }
+    try {
+      const saved = localStorage.getItem("ocp-notes-theme");
+      if (saved === "light" || saved === "dark") applyTheme(saved);
+    } catch {}
+    toggleBtn.addEventListener("click", () => {
+      applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    // Copy button
+    function copyCode(btn) {
+      const code = btn.closest(".code-wrap").querySelector("pre code").textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = old), 1200);
+      });
+    }
+
+    // Lightweight Java syntax highlighter (safe single-pass regex)
+    const JAVA_TOKEN_RE = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*|"{3}[\s\S]*?"{3}|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:public|private|protected|static|final|void|return|if|else|for|while|new|class|package|import|throws|default|abstract|synchronized|native|strictfp|volatile|transient|extends|implements|boolean|byte|short|int|long|float|double|char|var|true|false|null)\b|\b(?:String|StringBuilder|StringBuffer|Object|CharSequence|Arrays|Math|BigInteger|BigDecimal|Integer|Long|Double|Float|Short|Character|Boolean|LocalDate|LocalTime|LocalDateTime|ZonedDateTime|ZoneId|Period|Duration|Instant|ChronoUnit|Month|Locale|List|ArrayList|System)\b|\b\d+(?:[._]\d+)*[LlFfDd]?\b)/g;
+
+    function highlightJavaBlock(el) {
+      const src = el.textContent;
+      const highlighted = highlightText(src);
+      // Visually dim textbook line number prefixes (e.g., "10: ")
+      el.innerHTML = highlighted.replace(/(^|\n)([ \t]*<span class="tok-num">\d+<\/span>:\s*)/g, '$1<span class="tok-ln">$2</span>');
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function highlightText(text) {
+      let out = "";
+      let last = 0;
+      JAVA_TOKEN_RE.lastIndex = 0;
+      let m;
+      while ((m = JAVA_TOKEN_RE.exec(text)) !== null) {
+        out += escapeHtml(text.slice(last, m.index));
+        const tok = m[0];
+        let cls = "tok-kw";
+        if (tok.startsWith("//") || tok.startsWith("/*")) cls = "tok-cmt";
+        else if (tok.startsWith('"') || tok.startsWith("'")) cls = "tok-str";
+        else if (/^\d/.test(tok)) cls = "tok-num";
+        else if (/^[A-Z]/.test(tok)) cls = "tok-type";
+        out += `<span class="${cls}">${escapeHtml(tok)}</span>`;
+        last = m.index + tok.length;
+      }
+      out += escapeHtml(text.slice(last));
+      return out;
+    }
+
+    document.querySelectorAll("code.language-java").forEach(highlightJavaBlock);
+
+    // Scroll spy for sidebar TOC
+    const tocLinks = [...document.querySelectorAll(".toc-link")];
+    const sections = tocLinks
+      .map(a => document.querySelector(a.getAttribute("href")))
+      .filter(Boolean);
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          tocLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id));
+        }
+      });
+    }, { rootMargin: "-15% 0px -75% 0px" });
+    sections.forEach(sec => io.observe(sec));
+  </script>
+</body>
+</html>

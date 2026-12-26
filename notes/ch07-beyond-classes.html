@@ -1,0 +1,2423 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 7: Beyond Classes — OCP Java 21 Notes</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-elev: #121a30;
+      --card: #161f38;
+      --code-bg: #0d1326;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --border: #263354;
+      --link: #38bdf8;
+      --inline-code-bg: rgba(56, 189, 248, 0.14);
+      --inline-code-fg: #7dd3fc;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+      /* Syntax highlighting (dark) */
+      --tok-kw: #c084fc;
+      --tok-type: #38bdf8;
+      --tok-str: #34d399;
+      --tok-num: #fbbf24;
+      --tok-cmt: #64748b;
+      --tok-ln: #475569;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --code-bg: #0f172a;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --link: #0284c7;
+      --inline-code-bg: #e0f2fe;
+      --inline-code-fg: #0369a1;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 450px at 10% -5%, rgba(99, 102, 241, 0.16), transparent 60%),
+        radial-gradient(700px 400px at 90% 5%, rgba(6, 182, 212, 0.14), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.62;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 52%, #f59e0b 100%);
+      color: #fff;
+      padding: 40px 24px 36px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+    }
+
+    .hero-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(1.9rem, 4vw, 2.7rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      max-width: 680px;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 1.02rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: #fff;
+      background: rgba(15, 23, 42, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .hero-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(15, 23, 42, 0.48);
+    }
+
+    .hero-btn-solid {
+      background: #fff;
+      color: #0f172a;
+      border-color: #fff;
+    }
+
+    .hero-btn-solid:hover {
+      background: #f1f5f9;
+    }
+
+    .layout {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 26px 20px 64px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 18px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 14px;
+      max-height: calc(100vh - 36px);
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 10px 8px;
+    }
+
+    .toc-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.87rem;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .toc-link:hover,
+    .toc-link.active {
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .toc-h2 {
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .toc-h3 {
+      padding-left: 22px;
+      font-size: 0.82rem;
+    }
+
+    .toc-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .content {
+      min-width: 0;
+      display: grid;
+      gap: 20px;
+    }
+
+    .note-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid #38bdf8;
+    }
+
+    .accent-cyan { border-top-color: #06b6d4; }
+    .accent-violet { border-top-color: #8b5cf6; }
+    .accent-emerald { border-top-color: #10b981; }
+    .accent-amber { border-top-color: #f59e0b; }
+    .accent-rose { border-top-color: #f43f5e; }
+    .accent-sky { border-top-color: #38bdf8; }
+
+    .sec-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 14px;
+      font-size: 1.45rem;
+      letter-spacing: -0.015em;
+      scroll-margin-top: 20px;
+    }
+
+    .sec-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 1.15rem;
+      color: var(--text);
+      padding-bottom: 5px;
+      border-bottom: 1px dashed var(--border);
+      scroll-margin-top: 20px;
+    }
+
+    h4 {
+      margin: 18px 0 8px;
+      font-size: 1rem;
+      color: var(--link);
+    }
+
+    p { margin: 10px 0; }
+    ul, ol { margin: 10px 0; padding-left: 22px; }
+    li { margin: 4px 0; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--inline-code-bg);
+      color: var(--inline-code-fg);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .inline-link {
+      color: var(--link);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px dotted var(--link);
+    }
+
+    .inline-link:hover { opacity: 0.85; }
+
+    .code-wrap {
+      margin: 12px 0 16px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--code-bg);
+      border: 1px solid #263354;
+    }
+
+    .code-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      background: rgba(30, 41, 59, 0.85);
+      border-bottom: 1px solid #263354;
+      gap: 8px;
+    }
+
+    .code-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .code-lang {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+    }
+
+    .code-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-err {
+      background: rgba(244, 63, 94, 0.22);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.5);
+    }
+
+    .badge-warn {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+    }
+
+    .copy-btn {
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.52;
+      color: #e2e8f0;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      border-radius: 0;
+      font-size: inherit;
+    }
+
+    .tok-kw { color: var(--tok-kw); font-weight: 600; }
+    .tok-type { color: var(--tok-type); }
+    .tok-str { color: var(--tok-str); }
+    .tok-num { color: var(--tok-num); }
+    .tok-cmt { color: var(--tok-cmt); font-style: italic; }
+    .tok-ln { color: var(--tok-ln); user-select: none; }
+    .tok-ln .tok-num { color: var(--tok-ln); }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 10px 14px;
+      background: linear-gradient(90deg, rgba(99, 102, 241, 0.25), rgba(6, 182, 212, 0.22));
+      color: var(--text);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: rgba(148, 163, 184, 0.05);
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    .callout {
+      display: flex;
+      gap: 12px;
+      margin: 14px 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border-left: 4px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.09);
+    }
+
+    .callout-real {
+      border-left-color: #a855f7;
+      background: rgba(168, 85, 247, 0.1);
+    }
+
+    .callout-warn {
+      border-left-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .callout-tip {
+      border-left-color: #10b981;
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .callout-icon {
+      font-size: 1.25rem;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+
+    .callout-body p:first-child { margin-top: 0; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body ul { margin: 6px 0 0; }
+
+    .footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--link);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+        max-height: none;
+      }
+      .note-card {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <span class="hero-pill">OCP Java SE 21 &bull; Chapter 7</span>
+        <h1>Beyond Classes</h1>
+        <p>Interfaces, Enums, Sealed Classes, Records & Pattern Matching, Nested Classes & Polymorphism</p>
+      </div>
+      <div class="hero-actions">
+        <a class="hero-btn hero-btn-solid" href="../quizzes/ch07-beyond-classes-quiz.html">Take 15-Q Quiz</a>
+        <a class="hero-btn" href="../src/ch07/">Coding Tasks</a>
+        <button class="hero-btn" id="themeToggle" type="button">Light Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-title">On This Page</div>
+      <a class="toc-link toc-h2" href="#1-implementing-interfaces"><span class="toc-dot" style="background:#06b6d4"></span>1. Implementing Interfaces</a>
+<a class="toc-link toc-h3" href="#extending-inheriting-interfaces">Extending &amp; Inheriting Interfaces</a>
+<a class="toc-link toc-h3" href="#mixing-class-and-interface-keywords">Mixing Class and Interface Keywords</a>
+<a class="toc-link toc-h3" href="#duplicate-abstract-methods">Duplicate Abstract Methods</a>
+<a class="toc-link toc-h3" href="#implicit-modifiers">Implicit Modifiers</a>
+<a class="toc-link toc-h3" href="#interfaces-vs-abstract-classes">Interfaces vs. Abstract Classes</a>
+<a class="toc-link toc-h3" href="#interface-member-types">Interface Member Types</a>
+<a class="toc-link toc-h3" href="#default-interface-methods">default Interface Methods</a>
+<a class="toc-link toc-h3" href="#static-interface-methods">static Interface Methods</a>
+<a class="toc-link toc-h3" href="#private-and-private-static-interface-methods">private and private static Interface Methods</a>
+<a class="toc-link toc-h3" href="#interface-member-access-summary">Interface Member Access Summary</a>
+<a class="toc-link toc-h2" href="#2-working-with-enums"><span class="toc-dot" style="background:#8b5cf6"></span>2. Working with Enums</a>
+<a class="toc-link toc-h3" href="#common-enum-methods">Common Enum Methods</a>
+<a class="toc-link toc-h3" href="#enums-in-switch">Enums in switch</a>
+<a class="toc-link toc-h3" href="#complex-enums-fields-constructors-methods">Complex Enums (Fields, Constructors &amp; Methods)</a>
+<a class="toc-link toc-h2" href="#3-sealing-classes"><span class="toc-dot" style="background:#10b981"></span>3. Sealing Classes</a>
+<a class="toc-link toc-h3" href="#final-sealed-and-non-sealed-subclasses">final, sealed, and non-sealed Subclasses</a>
+<a class="toc-link toc-h3" href="#omitting-the-permits-clause">Omitting the permits Clause</a>
+<a class="toc-link toc-h3" href="#sealing-interfaces-pattern-matching">Sealing Interfaces &amp; Pattern Matching</a>
+<a class="toc-link toc-h2" href="#4-encapsulating-data-with-records"><span class="toc-dot" style="background:#f59e0b"></span>4. Encapsulating Data with Records</a>
+<a class="toc-link toc-h3" href="#encapsulation-pojo-immutable-class">Encapsulation (POJO → Immutable Class)</a>
+<a class="toc-link toc-h3" href="#applying-records">Applying Records</a>
+<a class="toc-link toc-h3" href="#record-constructors-long-compact-overloaded">Record Constructors: Long, Compact &amp; Overloaded</a>
+<a class="toc-link toc-h3" href="#record-immutability">Record Immutability</a>
+<a class="toc-link toc-h3" href="#pattern-matching-with-records-java-21">Pattern Matching with Records (Java 21)</a>
+<a class="toc-link toc-h3" href="#customizing-records">Customizing Records</a>
+<a class="toc-link toc-h2" href="#5-creating-nested-classes"><span class="toc-dot" style="background:#f43f5e"></span>5. Creating Nested Classes</a>
+<a class="toc-link toc-h3" href="#inner-class-non-static-member">Inner Class (non-static member)</a>
+<a class="toc-link toc-h3" href="#static-nested-class">static Nested Class</a>
+<a class="toc-link toc-h3" href="#local-class">Local Class</a>
+<a class="toc-link toc-h3" href="#anonymous-class">Anonymous Class</a>
+<a class="toc-link toc-h3" href="#nested-class-summary-tables">Nested Class Summary Tables</a>
+<a class="toc-link toc-h2" href="#6-understanding-polymorphism"><span class="toc-dot" style="background:#38bdf8"></span>6. Understanding Polymorphism</a>
+<a class="toc-link toc-h3" href="#casting-objects-interfaces">Casting Objects &amp; Interfaces</a>
+<a class="toc-link toc-h3" href="#instanceof-operator-with-pattern-matching">instanceof Operator (with Pattern Matching)</a>
+<a class="toc-link toc-h3" href="#polymorphism-overriding-vs-hiding">Polymorphism: Overriding vs. Hiding</a>
+<a class="toc-link toc-h2" href="#7-quick-interview-takeaways"><span class="toc-dot" style="background:#06b6d4"></span>7. Quick Interview Takeaways</a>
+<a class="toc-link toc-h2" href="#8-hands-on-coding-tasks-src-ch07"><span class="toc-dot" style="background:#8b5cf6"></span>8. Hands-on Coding Tasks (src/ch07/)</a>
+    </aside>
+
+    <main class="content">
+      <section class="note-card accent-cyan" id="1-implementing-interfaces">
+<h2 class="sec-title"><span class="sec-dot" style="background:#06b6d4"></span>1. Implementing Interfaces</h2>
+<p>An <code>interface</code> declares a contract that any implementing class must satisfy. Unlike single class inheritance, a class can <strong>implement multiple interfaces</strong>, and an interface can <strong>extend multiple interfaces</strong>.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">gpublic abstract interface WalksOnTwoLegs {}</code></pre>
+</div>
+<p><em>(Note: <code>gpublic</code> is a small typo from the textbook paste for <code>public</code>.)</em></p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">final interface WalksOnEightLegs {}  // DOES NOT COMPILE
+ 
+public class Biped {
+   public static void main(String[] args) {
+      var e = new WalksOnTwoLegs();         // DOES NOT COMPILE
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface Climb {
+   Number getSpeed(int age);
+}</code></pre>
+</div>
+<h3 id="extending-inheriting-interfaces">Extending &amp; Inheriting Interfaces</h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface Nocturnal {}
+ 
+public interface HasBigEyes extends Nocturnal {}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface Nocturnal {
+   public int hunt();
+}
+ 
+public interface CanFly {
+   public void flap();
+}
+ 
+public interface HasBigEyes extends Nocturnal, CanFly {}
+ 
+public class Owl implements HasBigEyes {
+   public int hunt() { return 5; }
+   public void flap() { System.out.println(&quot;Flap!&quot;); }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface HasTail {
+   public int getTailLength();
+}
+ 
+public interface HasWhiskers {
+   public int getNumberOfWhiskers();
+}
+ 
+public abstract class HarborSeal implements HasTail, HasWhiskers {}
+ 
+public class CommonSeal extends HarborSeal {}  // DOES NOT COMPILE</code></pre>
+</div>
+<h3 id="mixing-class-and-interface-keywords">Mixing Class and Interface Keywords</h3>
+<ul><li>Class <strong>extends</strong> class, <strong>implements</strong> interface(s).</li><li>Interface <strong>extends</strong> interface(s) — never <code>implements</code> or extends a class.</li></ul>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface CanRun {}
+public class Cheetah extends CanRun {}   // DOES NOT COMPILE
+ 
+public class Hyena {}
+public interface HasFur extends Hyena {} // DOES NOT COMPILE</code></pre>
+</div>
+<h3 id="duplicate-abstract-methods">Duplicate Abstract Methods</h3>
+<p>Compatible signatures (same or covariant return type) can be implemented once; incompatible return types won&#x27;t compile:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface Herbivore { public int eatPlants(int plantsLeft); }
+ 
+public interface Omnivore { public int eatPlants(int foodRemaining); }
+ 
+public class Bear implements Herbivore, Omnivore {
+   public int eatPlants(int plants) {
+      System.out.print(&quot;Eating plants&quot;);
+      return plants - 1;
+   } }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface Herbivore { public void eatPlants(int plantsLeft); }
+ 
+public interface Omnivore  { public int eatPlants(int foodRemaining); }
+ 
+public class Tiger implements Herbivore, Omnivore { // DOES NOT COMPILE
+   // Doesn&#x27;t matter!
+}</code></pre>
+</div>
+<h3 id="implicit-modifiers">Implicit Modifiers</h3>
+<ul><li>Interfaces are implicitly <code>abstract</code>.</li><li>Variables are implicitly <code>public static final</code>.</li><li>Bodyless methods are implicitly <code>abstract</code>.</li><li>Non-<code>private</code> methods are implicitly <code>public</code>.</li></ul>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface Soar {
+   int MAX_HEIGHT = 10;
+   final static boolean UNDERWATER = true;
+   void fly(int speed);
+   abstract void takeoff();
+   public abstract double dive();
+}
+ 
+public abstract interface Soar {
+   public static final int MAX_HEIGHT = 10;
+   public final static boolean UNDERWATER = true;
+   public abstract void fly(int speed);
+   public abstract void takeoff();
+   public abstract double dive();
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface Dance {
+   private int count = 4;  // DOES NOT COMPILE
+   protected void step();  // DOES NOT COMPILE
+}</code></pre>
+</div>
+<h3 id="interfaces-vs-abstract-classes">Interfaces vs. Abstract Classes</h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">abstract class Husky {    // abstract modifier required
+   abstract void play();  // abstract modifier required
+}
+ 
+interface Poodle {        // abstract modifier optional
+   void play();           // abstract modifier optional
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Webby extends Husky {
+   void play() {}      // play() is declared with package access in Husky
+}
+ 
+public class Georgette implements Poodle {
+   void play() {}      // DOES NOT COMPILE - play() is public in Poodle
+}</code></pre>
+</div>
+<h3 id="interface-member-types">Interface Member Types</h3>
+<div class="table-wrap"><table><thead><tr><th>Member type</th><th>Membership</th><th>Required modifiers</th><th>Implicit modifiers</th><th>Has value/body?</th></tr></thead><tbody><tr><td>Constant variable</td><td>Class</td><td>—</td><td><code>public static final</code></td><td>Yes</td></tr><tr><td><code>abstract</code> method</td><td>Instance</td><td>—</td><td><code>public abstract</code></td><td>No</td></tr><tr><td><code>default</code> method</td><td>Instance</td><td><code>default</code></td><td><code>public</code></td><td>Yes</td></tr><tr><td><code>static</code> method</td><td>Class</td><td><code>static</code></td><td><code>public</code></td><td>Yes</td></tr><tr><td><code>private</code> method</td><td>Instance</td><td><code>private</code></td><td>—</td><td>Yes</td></tr><tr><td><code>private static</code> method</td><td>Class</td><td><code>private static</code></td><td>—</td><td>Yes</td></tr></tbody></table></div>
+<h3 id="default-interface-methods"><code>default</code> Interface Methods</h3>
+<p>Added mainly for <strong>backward compatibility</strong>; implementing classes may inherit or override them.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface IsColdBlooded {
+   boolean hasScales();
+   default double getTemperature() {
+      return 10.0;
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Snake implements IsColdBlooded {
+   public boolean hasScales() {       // Required override
+      return true;
+   }
+   public double getTemperature() {   // Optional override
+      return 12.2;
+   } }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface Carnivore {
+   public default void eatMeat();        // DOES NOT COMPILE
+   public int getRequiredFoodAmount() {  // DOES NOT COMPILE
+      return 13;
+   } }</code></pre>
+</div>
+<p>Duplicate <code>default</code> methods <strong>must</strong> be overridden in the implementing class; call a specific parent default with <code>InterfaceName.super.method()</code>:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface Walk {
+   public default int getSpeed() { return 5; }
+}
+ 
+public interface Run {
+   public default int getSpeed() { return 10; }
+}
+ 
+public class Cat implements Walk, Run {}  // DOES NOT COMPILE</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Cat implements Walk, Run {
+   public int getSpeed() { return 1; }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface Dance {
+   default int getRhythm() { return 33; }
+}
+ 
+public class Snake implements Dance {
+   static void move() {
+      var snake = new Snake();
+      System.out.print(snake.getRhythm());
+      System.out.print(Dance.getRhythm()); // DOES NOT COMPILE
+   } }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Cat implements Walk, Run {
+   public int getSpeed() {
+      return 1;
+   }
+ 
+   public int getWalkSpeed() {
+      return Walk.super.getSpeed();
+   } }</code></pre>
+</div>
+<h3 id="static-interface-methods"><code>static</code> Interface Methods</h3>
+<p>Not inherited by implementing classes — always call with <code>InterfaceName.method()</code>.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface Hop {
+   static int getJumpHeight() {
+      return 8;
+   } }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Skip implements Hop {
+   public int skip() {
+      return Hop.getJumpHeight();
+   } }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Bunny implements Hop {
+   public void printDetails() {
+      System.out.println(getJumpHeight());  // DOES NOT COMPILE
+   } }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Bunny implements Hop {
+   public void printDetails() {
+      System.out.println(Hop.getJumpHeight());
+   } }</code></pre>
+</div>
+<h3 id="private-and-private-static-interface-methods"><code>private</code> and <code>private static</code> Interface Methods</h3>
+<p>Reduce code duplication inside an interface without exposing helper logic externally.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface Schedule {
+   default void wakeUp()        { checkTime(7);  }
+   private void haveBreakfast() { checkTime(9);  }
+   static void workOut()        { checkTime(18); }
+   private static void checkTime(int hour) {
+      if (hour &gt; 17) {
+         System.out.println(&quot;You’re late!&quot;);
+      } else {
+         System.out.println(&quot;You have &quot;+(17-hour)+&quot; hours left &quot;
+               + &quot;to make the appointment&quot;);
+      }
+   }
+}</code></pre>
+</div>
+<h3 id="interface-member-access-summary">Interface Member Access Summary</h3>
+<div class="table-wrap"><table><thead><tr><th>Member</th><th>From <code>default</code>/<code>private</code> in interface</th><th>From <code>static</code> in interface</th><th>From implementing class</th><th>Without instance</th></tr></thead><tbody><tr><td>Constant</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td><code>abstract</code> method</td><td>Yes</td><td>No</td><td>Yes</td><td>No</td></tr><tr><td><code>default</code> method</td><td>Yes</td><td>No</td><td>Yes</td><td>No</td></tr><tr><td><code>static</code> method</td><td>Yes</td><td>Yes</td><td>Yes (with interface name)</td><td>Yes (with interface name)</td></tr><tr><td><code>private</code> method</td><td>Yes</td><td>No</td><td>No</td><td>No</td></tr><tr><td><code>private static</code> method</td><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr></tbody></table></div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface ZooTrainTour {
+   abstract int getTrainName();
+   private static void ride() {}
+   default void playHorn() { getTrainName(); ride(); }
+   public static void slowDown() { playHorn(); }
+   static void speedUp() { ride(); }
+}</code></pre>
+</div>
+<p><em>(Line <code>slowDown()</code> fails to compile because a <code>static</code> method cannot call a <code>default</code> method directly.)</em></p>
+</section>
+<section class="note-card accent-violet" id="2-working-with-enums">
+<h2 class="sec-title"><span class="sec-dot" style="background:#8b5cf6"></span>2. Working with Enums</h2>
+<p>An <code>enum</code> defines a <strong>fixed, type-safe set of constants</strong>. Enum values can be compared with <code>==</code> or <code>.equals()</code>, cannot be extended, and can implement interfaces.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var s = Season.SUMMER;
+System.out.println(Season.SUMMER);       // SUMMER
+System.out.println(s == Season.SUMMER);  // true</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public enum ExtendedSeason extends Season {} // DOES NOT COMPILE</code></pre>
+</div>
+<h3 id="common-enum-methods">Common Enum Methods</h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">for(var season: Season.values()) {
+   System.out.println(season.name() + &quot; &quot; + season.ordinal());
+}</code></pre>
+</div>
+<p>Output:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">OUTPUT</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-text">WINTER 0
+SPRING 1
+SUMMER 2
+FALL 3</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">if (Season.SUMMER == 2) {} // DOES NOT COMPILE</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-warn">EXCEPTION</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">Season s = Season.valueOf(&quot;SUMMER&quot;); // SUMMER
+Season t = Season.valueOf(&quot;summer&quot;); // IllegalArgumentException</code></pre>
+</div>
+<h3 id="enums-in-switch">Enums in <code>switch</code></h3>
+<p>Exhaustive <code>switch</code> over all enum constants needs <strong>no <code>default</code> branch</strong> (and <code>Season.WINTER</code> qualified form is valid in Java 21):</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">String getWeather(Season value) {
+   return switch (value) {
+      case SUMMER        -&gt; &quot;Too hot&quot;;
+      case Season.WINTER -&gt; &quot;Too cold&quot;;
+      case SPRING, FALL  -&gt; &quot;Just right&quot;;         
+   };
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">String getWeather(Season value) {
+   return switch (value) {
+      case SUMMER -&gt; &quot;Too hot&quot;;
+      case 0      -&gt; &quot;Too cold&quot;;  // DOES NOT COMPILE
+      default     -&gt; &quot;Just right&quot;;
+   };
+}</code></pre>
+</div>
+<h3 id="complex-enums-fields-constructors-methods">Complex Enums (Fields, Constructors &amp; Methods)</h3>
+<p>Values <strong>must</strong> come first, followed by <code>;</code> if any fields/constructors/methods follow. Enum constructors are <strong>implicitly <code>private</code></strong> and run once per value when the enum is first loaded.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">21: interface Visitors { void printVisitors(); }
+22: enum SeasonWithVisitors implements Visitors {
+23:    WINTER(&quot;Low&quot;), SPRING(&quot;Medium&quot;), SUMMER(&quot;High&quot;), FALL(&quot;Medium&quot;);
+24:
+25:    private final String visitors;
+26:    public static final String DESCRIPTION = &quot;Weather enum&quot;;
+27:    private SeasonWithVisitors(String visitors) {
+28:       System.out.print(&quot;constructing,&quot;);
+29:       this.visitors = visitors;
+30:    }
+31:    @Override public void printVisitors() {
+32:       System.out.println(visitors);
+33:    } }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">27:    public SeasonWithVisitors(String visitors) {  // DOES NOT COMPILE</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">System.out.print(&quot;begin,&quot;);
+var firstCall = SeasonWithVisitors.SUMMER;   // Prints 4 times
+System.out.print(&quot;middle,&quot;);
+var secondCall = SeasonWithVisitors.SUMMER;  // Doesn&#x27;t print anything
+System.out.print(&quot;end&quot;);</code></pre>
+</div>
+<p>Output: <code>begin,constructing,constructing,constructing,constructing,middle,end</code>.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">SeasonWithVisitors.SUMMER.printVisitors();</code></pre>
+</div>
+<p>Constant-specific methods (abstract method forces every constant to implement it; or provide a default method and override selectively):</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> public enum SeasonWithTimes {
+   WINTER {
+      public String getHours() { return &quot;10am-3pm&quot;; }
+   },
+   SPRING {
+      public String getHours() { return &quot;9am-5pm&quot;; }
+   },
+   SUMMER {
+      public String getHours() { return &quot;9am-7pm&quot;; }
+   },
+   FALL {
+      public String getHours() { return &quot;9am-5pm&quot;; }
+   };
+   public abstract String getHours();
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">OUTPUT</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-text">The enum constant WINTER must implement the abstract method getHours()</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public enum SeasonWithTimes {
+   WINTER {
+      public String getHours() { return &quot;10am-3pm&quot;; }
+   },
+   SUMMER {
+      public String getHours() { return &quot;9am-7pm&quot;; }
+   },
+   SPRING, FALL;
+   public String getHours() { return &quot;9am-5pm&quot;; }
+}</code></pre>
+</div>
+</section>
+<section class="note-card accent-emerald" id="3-sealing-classes">
+<h2 class="sec-title"><span class="sec-dot" style="background:#10b981"></span>3. Sealing Classes</h2>
+<p>A <code>sealed</code> class/interface restricts which types may directly extend or implement it (<code>permits</code>). Every direct subclass <strong>must</strong> be marked <strong><code>final</code></strong>, <strong><code>sealed</code></strong>, or <strong><code>non-sealed</code></strong>.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class sealed Frog permits GlassFrog {}  // DOES NOT COMPILE
+public final class GlassFrog extends Frog {}
+ 
+public abstract sealed class Mammal permits Wolf {}
+public final class Wolf extends Mammal {}
+public final class Tiger extends Mammal {}  // DOES NOT COMPILE</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">// Penguin.java
+package zoo;
+public sealed class Penguin permits Emperor {}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">// Penguin.java
+package zoo;
+public sealed class Penguin permits Emperor {}  // DOES NOT COMPILE
+ 
+// Emperor.java
+package zoo;
+public final class Emperor {}</code></pre>
+</div>
+<h3 id="final-sealed-and-non-sealed-subclasses"><code>final</code>, <code>sealed</code>, and <code>non-sealed</code> Subclasses</h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> public sealed class Antelope permits Gazelle {} 
+ 
+public final class Gazelle extends Antelope {}
+ 
+public class DamaGazelle extends Gazelle {}  // DOES NOT COMPILE</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public sealed class Fish permits ClownFish {}
+ 
+public sealed class ClownFish extends Fish permits OrangeClownFish {}
+ 
+public final class OrangeClownFish extends ClownFish {}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">abstract sealed class Mammal permits Feline {}
+non-sealed class Feline extends Mammal {}
+class Tiger extends Feline {}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">class BengalTiger extends Tiger {}</code></pre>
+</div>
+<h3 id="omitting-the-permits-clause">Omitting the <code>permits</code> Clause</h3>
+<div class="table-wrap"><table><thead><tr><th>Location of direct subclasses</th><th><code>permits</code> clause</th></tr></thead><tbody><tr><td>Different file (same package or named module)</td><td>Required</td></tr><tr><td>Same file as sealed class</td><td>Optional</td></tr><tr><td>Nested inside sealed class</td><td>Optional</td></tr></tbody></table></div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">// Snake.java
+public sealed class Snake permits Cobra {}
+final class Cobra extends Snake {}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">// Snake.java
+public sealed class Snake {}
+final class Cobra extends Snake {}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public sealed class Snake {
+   final class Cobra extends Snake {}
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public sealed class Snake permits Cobra {  // DOES NOT COMPILE
+   final class Cobra extends Snake {}
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public sealed class Snake permits Snake.Cobra {
+   final class Cobra extends Snake {}
+}</code></pre>
+</div>
+<h3 id="sealing-interfaces-pattern-matching">Sealing Interfaces &amp; Pattern Matching</h3>
+<p>Interfaces extending a sealed interface can only be <code>sealed</code> or <code>non-sealed</code> (never <code>final</code>):</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">// Sealed interface
+public sealed interface Swims permits Duck, Swan, Floats {}
+ 
+// Classes permitted to implement sealed interface
+public final class Duck implements Swims {}
+public final class Swan implements Swims {}
+ 
+// Interface permitted to extend sealed interface
+public non-sealed interface Floats extends Swims {}</code></pre>
+</div>
+<p>Exhaustive pattern-matching <code>switch</code> over an <code>abstract sealed</code> class needs no <code>default</code>:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">abstract sealed class Fish permits Trout, Bass {}
+final class Trout extends Fish {}
+final class Bass extends Fish {}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> 
+public String getType(Fish fish) {
+   return switch (fish) {
+      case Trout t -&gt; &quot;Trout!&quot;;
+      case Bass b -&gt; &quot;Bass!&quot;;
+   };
+}</code></pre>
+</div>
+</section>
+<section class="note-card accent-amber" id="4-encapsulating-data-with-records">
+<h2 class="sec-title"><span class="sec-dot" style="background:#f59e0b"></span>4. Encapsulating Data with Records</h2>
+<h3 id="encapsulation-pojo-immutable-class">Encapsulation (POJO → Immutable Class)</h3>
+<p>Encapsulation keeps fields <code>private</code> and exposes controlled access through methods:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Crane {
+   int numberEggs;
+   String name;
+   public Crane(int numberEggs, String name) {
+      this.numberEggs = numberEggs;
+      this.name = name;
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Poacher {
+   public void badActor() {
+      var mother = new Crane(5, &quot;Cathy&quot;);
+      mother.numberEggs = -100;
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-warn">EXCEPTION</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">1:  public final class Crane {
+2:     private final int numberEggs;
+3:     private final String name;
+4:     public Crane(int numberEggs, String name) {
+5:        if (numberEggs &gt;= 0) this.numberEggs = numberEggs;  // guard
+6:        else throw new IllegalArgumentException(); 
+7:        this.name = name;
+8:     }
+9:     public int getNumberEggs() {         // getter
+10:       return numberEggs;
+11:    }
+12:    public String getName() {            // getter
+13:       return name;
+14:    } 
+15: }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Vet {
+   private String name = &quot;Dr Rogers&quot;;
+   private int yearsExperience = 25;
+}</code></pre>
+</div>
+<h3 id="applying-records">Applying Records</h3>
+<p>A <code>record</code> is a compact, implicitly <code>final</code> data class. The compiler automatically generates:</p>
+<ul><li>Canonical (long) constructor</li><li>Accessor methods (named <code>field()</code>, no <code>get</code>/<code>is</code> prefix)</li><li><code>equals()</code>, <code>hashCode()</code>, and <code>toString()</code></li></ul>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var mommy = new Crane(4, &quot;Cammy&quot;);
+System.out.println(mommy.numberEggs());  // 4
+System.out.println(mommy.name());        // Cammy</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var mommy1 = new Crane(&quot;Cammy&quot;, 4);  // DOES NOT COMPILE
+var mommy2 = new Crane(&quot;Cammy&quot;);     // DOES NOT COMPILE</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var father = new Crane(0, &quot;Craig&quot;);
+System.out.println(father);               // Crane[numberEggs=0, name=Craig]
+ 
+var copy = new Crane(0, &quot;Craig&quot;);
+System.out.println(copy);                 // Crane[numberEggs=0, name=Craig]
+System.out.println(father.equals(copy));  // true
+System.out.println(father.hashCode() + &quot;, &quot; + copy.hashCode()); // 1007, 1007</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public record Crane() {}</code></pre>
+</div>
+<h3 id="record-constructors-long-compact-overloaded">Record Constructors: Long, Compact &amp; Overloaded</h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-warn">EXCEPTION</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> public record Crane(int numberEggs, String name) {
+   public Crane(int numberEggs, String name) {
+      if (numberEggs &lt; 0) throw new IllegalArgumentException();
+      this.numberEggs = numberEggs;
+      this.name = name;
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public record Crane(int numberEggs, String name) {
+   public Crane(int numberEggs, String name) {}  // DOES NOT COMPILE
+}</code></pre>
+</div>
+<p>Compact constructor (no parentheses; validates/transforms parameters before implicit field assignment):</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-warn">EXCEPTION</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public record Crane(int numberEggs, String name) {
+   public Crane {
+      if (name == null || name.length() &lt; 1)
+         throw new IllegalArgumentException();
+      name = name.substring(0, 1).toUpperCase() 
+         + name.substring(1).toLowerCase();
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public record Crane(int numberEggs, String name) {
+   public Crane {
+      this.numberEggs = 10;  // DOES NOT COMPILE
+   }
+}</code></pre>
+</div>
+<p>Overloaded constructors must call <code>this(...)</code> on line 1 (no cycles):</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public record Crane(int numberEggs, String name) {
+   public Crane(String firstName, String lastName) {
+      this(0, firstName + &quot; &quot; + lastName);
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public record Crane(int numberEggs, String name) {
+   public Crane(int numberEggs, String firstName, String lastName) {
+      this(numberEggs + 1, firstName + &quot; &quot; + lastName);
+      numberEggs = 10; // NO EFFECT (applies to parameter, not instance field)
+      this.numberEggs = 20; // DOES NOT COMPILE
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public record Crane(int numberEggs, String name) {
+   public Crane(String name) {
+      this(1);  // DOES NOT COMPILE
+   }
+   public Crane(int numberEggs) {
+      this(&quot;&quot;);  // DOES NOT COMPILE
+   }
+}</code></pre>
+</div>
+<h3 id="record-immutability">Record Immutability</h3>
+<p>Records are implicitly <code>final</code> (cannot extend a class or be extended), may implement interfaces, and allow non-<code>final</code> <code>static</code> fields:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var cousin = new Crane(3, &quot;Jenny&quot;);
+var friend = new Crane(cousin.numberEggs(), &quot;Janeice&quot;);</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public final record Crane(int numberEggs, String name) {}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public record BlueCrane() extends Crane {}  // DOES NOT COMPILE</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface Bird {}
+public record Crane(int numberEggs, String name) implements Bird {}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public record WhoopingCrane(String name, int position) {
+   private static int counter = 0;
+   public WhoopingCrane(String name) {
+      this(name, counter++);
+   }
+}</code></pre>
+</div>
+<h3 id="pattern-matching-with-records-java-21">Pattern Matching with Records (Java 21)</h3>
+<p>Deconstruct record components directly in <code>instanceof</code> and <code>switch</code>:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">1:  record Monkey(String name, int age) {}
+2:
+3:  public class Zoo {
+4:     public static void main(String[] args) {
+5:
+6:        Object animal = new Monkey(&quot;George&quot;, 3);
+7:
+8:        if(animal instanceof Monkey(String name, int myAge)) {
+9:           System.out.println(&quot;Hello &quot; + name);
+10:          System.out.println(&quot;Your age is &quot; + myAge);
+11:       } } }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">11: if(animal instanceof Monkey myMonkey) {}
+12: if(animal instanceof Monkey(String n, int a) myMonkey) {}
+13: if(animal instanceof Monkey(String n, long a)) {}
+14: if(animal instanceof Monkey(Object n, int a)) {}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">1:  record Fish(Object type) {}
+2:  public class Veterinarian {
+3:     public static void main(String[] args) {
+4:        Fish f1 = new Fish(&quot;Nemo&quot;);
+5:        Fish f2 = new Fish(Integer.valueOf(1));
+6:        
+7:        if(f1 instanceof Fish(Object t)) {
+8:           System.out.print(&quot;Match1-&quot;);
+9:        }
+10:       if(f1 instanceof Fish(String t)) {
+11:          System.out.print(&quot;Match2-&quot;);
+12:       }
+13:       if(f1 instanceof Fish(Integer t)) {
+14:          System.out.print(&quot;Match3-&quot;);
+15:       }
+16:       if(f2 instanceof Fish(String t)) {
+17:          System.out.print(&quot;Match4-&quot;);
+18:       }
+19:       if(f2 instanceof Fish(Integer x)) {
+20:          System.out.print(&quot;Match5&quot;);
+21:       } } }</code></pre>
+</div>
+<p>Output: <code>Match1-Match2-Match5</code>.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">1:  record Fish(Integer type) {}</code></pre>
+</div>
+<p>Nested record patterns (distinct variable names required; <code>var</code> allowed):</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">record Bear(String name, List&lt;String&gt; favoriteThings) {}
+record Couple(Bear a, Bear b) {}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var c = new Couple(new Bear(&quot;Yogi&quot;, List.of(&quot;PicnicBaskets&quot;)),
+   new Bear(&quot;Fozzie&quot;, List.of(&quot;BadJokes&quot;)));</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> if(c instanceof Couple(Bear a, Bear b)) {
+   System.out.print(a.name() + &quot; &quot; + b.name());
+}
+if(c instanceof Couple(Bear(String firstName, List&lt;String&gt; f),
+      Bear b)) {
+   System.out.print(firstName + &quot; &quot; + b.name());
+}
+if(c instanceof Couple(Bear(String name, List&lt;String&gt; f1), 
+      Bear(String name, List&lt;String&gt; f2))) {
+   System.out.print(name + &quot; &quot; + name);
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">if(c instanceof Couple(Bear(String name1, List&lt;String&gt; f1),
+      Bear(String name2, List&lt;String&gt; f2))) {
+   System.out.print(name1 + &quot; &quot; + name2);
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var c = new Couple(new Bear(&quot;Yogi&quot;, List.of(&quot;PicnicBaskets&quot;)),
+   new Bear(&quot;Fozzie&quot;, List.of(&quot;BadJokes&quot;)));
+ 
+if (c instanceof Couple(var a, var b)) {
+   System.out.print(a.name() + &quot; &quot; + b.name());
+}
+if (c instanceof Couple(Bear(var firstName, List&lt;String&gt; f), var b)) {
+   System.out.print(firstName + &quot; &quot; + b.name());
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">if(c instanceof Couple(Bear(var n, Object f),                 var b)) {}
+if(c instanceof Couple(Bear(var n, List f),                   var b)) {}
+if(c instanceof Couple(Bear(var n, List&lt;?&gt; f),                var b)) {}
+if(c instanceof Couple(Bear(var n, List&lt;? extends Object&gt; f), var b)) {}
+if(c instanceof Couple(Bear(var n, ArrayList&lt;String&gt; f),      var b)) {}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">if(c instanceof Couple(Bear(var n, List&lt;&gt; f),       var b)) {}
+if(c instanceof Couple(Bear(var n, List&lt;Object&gt; f), var b)) {}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">if(c instanceof Couple(Bear(var n, List f), var b) 
+      &amp;&amp; f.getFirst().toLowerCase().contains(&quot;p&quot;)) {  // DOES NOT COMPILE
+   System.out.print(&quot;Yummy&quot;);
+}</code></pre>
+</div>
+<p>Record patterns in <code>switch</code>:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">record Snake(Object data) {}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">long showData(Snake snake) {
+   return switch(snake) {
+      case Snake(Long hiss)      -&gt; hiss + 1;
+      case Snake(Integer nagina) -&gt; nagina + 10;
+      case Snake(Number crowley) -&gt; crowley.intValue() + 100;
+      case Snake(Object kaa)     -&gt; -1;
+   };
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">System.out.println(showData(new Snake(1)));    // 11
+System.out.println(showData(new Snake(2L)));   // 3
+System.out.println(showData(new Snake(3.0)));  // 103</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">long showData(Snake snake) {
+   return switch(snake) {
+      case Snake(Object kaa) when kaa.doubleValue() &gt; 0 -&gt; -1;
+      default -&gt; 1_000;
+   };
+}</code></pre>
+</div>
+<h3 id="customizing-records">Customizing Records</h3>
+<p>Allowed: overloaded/compact constructors, overriding accessors/<code>equals</code>/<code>hashCode</code>/<code>toString</code>, <code>static</code> fields/initializers, nested types. Disallowed: extra <strong>instance fields</strong> and <strong>instance initializers</strong>.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public record Crane(int numberEggs, String name) {
+   @Override public int numberEggs() { return 10; }
+   @Override public String toString() { return name; }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public record Crane(int numberEggs, String name) {
+   private static int TYPE = 10;
+   public int size;                        // DOES NOT COMPILE
+   private final boolean friendly = true;  // DOES NOT COMPILE
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> public record Crane(int numberEggs, String name) {
+  static { System.out.print(&quot;Hello Bird!&quot;); }
+  { System.out.print(&quot;Goodbye Bird!&quot;); }  // DOES NOT COMPILE
+  { this.name = &quot;Big&quot;; }                  // DOES NOT COMPILE
+}</code></pre>
+</div>
+</section>
+<section class="note-card accent-rose" id="5-creating-nested-classes">
+<h2 class="sec-title"><span class="sec-dot" style="background:#f43f5e"></span>5. Creating Nested Classes</h2>
+<p>Four flavors: <strong>inner class</strong>, <strong><code>static</code> nested class</strong>, <strong>local class</strong>, and <strong>anonymous class</strong>.</p>
+<h3 id="inner-class-non-static-member">Inner Class (non-<code>static</code> member)</h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">1:  public class Home {
+2:     private String greeting = &quot;Hi&quot;;  // Outer class instance variable
+3:
+4:     protected class Room {           // Inner class declaration
+5:        public int repeat = 3;
+6:        public void enter() {
+7:           for (int i = 0; i &lt; repeat; i++) greet(greeting);
+8:        }
+9:        private static void greet(String message) {
+10:          System.out.println(message);
+11:       }
+12:    }
+13:
+14:    public void enterRoom() {        // Instance method in outer class
+15:       var room = new Room();        // Create the inner class instance
+16:       room.enter();
+17:    }
+18:    public static void main(String[] args) {
+19:       var home = new Home();        // Create the outer class instance
+20:       home.enterRoom();
+21: } }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">20:    public static void main(String[] args) {
+21:       var home = new Home();
+22:       Room room = home.new Room();  // Create the inner class instance
+23:       room.enter();
+24:    }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">21:       new Home().new Room().enter();  // Sorry, it looks ugly to us too!</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">1:  public class A {
+2:     private int x = 10;
+3:     class B {
+4:        private int x = 20;
+5:        class C {
+6:           private int x = 30;
+7:           public void allTheX() {
+8:              System.out.println(x);        // 30
+9:              System.out.println(this.x);   // 30
+10:             System.out.println(B.this.x); // 20
+11:             System.out.println(A.this.x); // 10
+12:    } } }
+13:    public static void main(String[] args) {
+14:       A a = new A();
+15:       A.B b = a.new B();
+16:       A.B.C c = b.new C();
+17:       c.allTheX();
+18: }}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">    public class Fox {
+       private class Den {}
+       public void goHome() {
+          new Den();
+       }
+       public static void visitFriend() {
+          new Den();  // DOES NOT COMPILE
+       }
+    }
+ 
+    public class Squirrel {
+       public void visitFox() {
+          new Den();  // DOES NOT COMPILE
+       }
+    }</code></pre>
+</div>
+<h3 id="static-nested-class"><code>static</code> Nested Class</h3>
+<p>No outer instance needed (and cannot access outer instance members). Nested <strong>records</strong> are implicitly <code>static</code>.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">1: public class Park {
+2:    static class Ride {
+3:       private int price = 6;
+4:    }
+5:    public static void main(String[] args) {
+6:       var ride = new Ride();
+7:       System.out.println(ride.price);
+8: } }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">11: class Emu1 {
+12:    String name = &quot;Emmy&quot;;   
+13:    static Feathers createFeathers() {
+14:       return new Feathers(&quot;grey&quot;);
+15:    }   
+16:    record Feathers(String color) {
+17:       void fly() {
+18:          System.out.print(name + &quot;  is flying&quot;);  // DOES NOT COMPILE
+19:       } } }
+20: 
+21: class Emu2 {
+22:    String name = &quot;Emmy&quot;;   
+23:    static Feathers createFeathers() {
+24:       return new Feathers(&quot;grey&quot;);  // DOES NOT COMPILE
+25:    }   
+26:    class Feathers {
+27:       void fly() {
+28:          System.out.print(name + &quot;  is flying&quot;);
+29:       } } }</code></pre>
+</div>
+<h3 id="local-class">Local Class</h3>
+<p>Defined inside a method; can only reference <code>final</code> or <strong>effectively final</strong> local variables.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">1:  public class PrintNumbers {
+2:     private int length = 5;
+3:     public void calculate() {
+4:        final int width = 20;
+5:        class Calculator {
+6:           public void multiply() {
+7:              System.out.print(length * width);
+8:           }
+9:        }
+10:       var calculator = new Calculator();
+11:       calculator.multiply();
+12:    }
+13:    public static void main(String[] args) {
+14:       var printer = new PrintNumbers();
+15:       printer.calculate();  // 100
+16:    }
+17: }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public void processData() {
+   final int length = 5;
+   int width = 10;
+   int height = 2;
+   class VolumeCalculator {
+      public int multiply() {
+         return length * width * height; // DOES NOT COMPILE
+      }
+   }
+   width = 2;
+}</code></pre>
+</div>
+<h3 id="anonymous-class">Anonymous Class</h3>
+<p>Unnamed local class extending one class <strong>or</strong> implementing one interface:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">1:  public class ZooGiftShop {
+2:     abstract class SaleTodayOnly {
+3:        abstract int dollarsOff();
+4:     }
+5:     public int admission(int basePrice) {
+6:        SaleTodayOnly sale = new SaleTodayOnly() {
+7:           int dollarsOff() { return 3; }
+8:        };  // Don&#x27;t forget the semicolon!
+9:        return basePrice - sale.dollarsOff();
+10: } }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">1:  public class ZooGiftShop {
+2:     interface SaleTodayOnly {
+3:        int dollarsOff();
+4:     }
+5:     public int admission(int basePrice) {
+6:        SaleTodayOnly sale = new SaleTodayOnly() {
+7:           public int dollarsOff() { return 3; }
+8:        };
+9:        return basePrice - sale.dollarsOff();
+10: } }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Gorilla {
+   interface Climb {}
+   Climb climbing = new Climb() {};
+}</code></pre>
+</div>
+<div class="callout callout-real"><span class="callout-icon">🚀</span><div class="callout-body"><p><strong>Real World Tip — Anonymous Classes vs. Lambdas:</strong></p></div></div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">     var redButton = new Button();
+    redButton.setOnAction(new EventHandler&lt;ActionEvent&gt;() {
+       public void handle(ActionEvent e) {
+          System.out.println(&quot;Red button pressed!&quot;);
+       }
+    });</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">    Button redButton = new Button();
+    redButton.setOnAction(e -&gt; System.out.println(&quot;Red button pressed!&quot;));</code></pre>
+</div>
+<h3 id="nested-class-summary-tables">Nested Class Summary Tables</h3>
+<div class="table-wrap"><table><thead><tr><th>Modifier</th><th>Inner</th><th><code>static</code> nested</th><th>Local</th><th>Anonymous</th></tr></thead><tbody><tr><td>Access modifiers</td><td>All</td><td>All</td><td>None</td><td>None</td></tr><tr><td><code>abstract</code></td><td>Yes</td><td>Yes</td><td>Yes</td><td>No</td></tr><tr><td><code>final</code></td><td>Yes</td><td>Yes</td><td>Yes</td><td>No</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Capability</th><th>Inner</th><th><code>static</code> nested</th><th>Local</th><th>Anonymous</th></tr></thead><tbody><tr><td>Instance &amp; static members</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Extend class &amp; implement multiple interfaces</td><td>Yes</td><td>Yes</td><td>Yes</td><td>No (1 class <strong>or</strong> 1 interface)</td></tr><tr><td>Access outer instance members</td><td>Yes</td><td>No</td><td>Yes (in instance method)</td><td>Yes (in instance method)</td></tr><tr><td>Access enclosing local variables</td><td>N/A</td><td>N/A</td><td><code>final</code>/effectively final</td><td><code>final</code>/effectively final</td></tr></tbody></table></div>
+</section>
+<section class="note-card accent-sky" id="6-understanding-polymorphism">
+<h2 class="sec-title"><span class="sec-dot" style="background:#38bdf8"></span>6. Understanding Polymorphism</h2>
+<ul><li><strong>Object type</strong> (runtime) determines what properties exist in memory and which <strong>overridden</strong> method runs.</li><li><strong>Reference type</strong> (compile time) determines which methods/fields are <strong>accessible</strong> and which <strong>hidden</strong> member is used.</li></ul>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Primate {
+   public boolean hasHair() {
+      return true;
+   }
+}
+ 
+public interface HasTail {
+   public abstract boolean isTailStriped();
+}
+ 
+public class Lemur extends Primate implements HasTail {
+   public boolean isTailStriped() {
+      return false;
+   }
+   public int age = 10;
+   public static void main(String[] args) {
+      Lemur lemur = new Lemur();
+      System.out.println(lemur.age);
+ 
+      HasTail hasTail = lemur;
+      System.out.println(hasTail.isTailStriped());
+ 
+      Primate primate = lemur;
+      System.out.println(primate.hasHair());
+   } }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">HasTail hasTail = new Lemur();
+System.out.println(hasTail.age);             // DOES NOT COMPILE
+ 
+Primate primate = new Lemur();
+System.out.println(primate.isTailStriped()); // DOES NOT COMPILE</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">Lemur lemur = new Lemur();
+Object lemurAsObject = lemur;</code></pre>
+</div>
+<div class="callout callout-real"><span class="callout-icon">🚀</span><div class="callout-body"><p><strong>Real World Tip:</strong> Program to an <strong>interface reference</strong> (e.g., <code>List&lt;String&gt;</code> instead of <code>ArrayList&lt;String&gt;</code>):</p></div></div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public void sortAndPrintZooAnimals(List&lt;String&gt; animals) {
+   Collections.sort(animals);
+   for(String a : animals) System.out.println(a);
+}</code></pre>
+</div>
+<h3 id="casting-objects-interfaces">Casting Objects &amp; Interfaces</h3>
+<ul><li>Upcasting (subtype → supertype): implicit.</li><li>Downcasting (supertype → subtype): explicit; throws <code>ClassCastException</code> at runtime if incompatible.</li><li>Unrelated class casts fail to compile.</li></ul>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">Lemur lemur = new Lemur();
+ 
+Primate primate = lemur;        // Implicit Cast to supertype
+ 
+Lemur lemur2 = (Lemur)primate;  // Explicit Cast to subtype
+ 
+Lemur lemur3 = primate;         // DOES NOT COMPILE (missing cast)</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Bird {}
+ 
+public class Fish {
+   public static void main(String[] args) {
+      Fish fish = new Fish();
+      Bird bird = (Bird)fish;  // DOES NOT COMPILE
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">1: interface Canine {}
+2: interface Dog {}
+3: class Wolf implements Canine {}
+4:
+5: public class BadCasts {
+6:    public static void main(String[] args) {
+7:       Wolf wolfy = new Wolf();
+8:       Dog badWolf = (Dog)wolfy;
+9:    } }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">3: final class Wolf implements Canine {}</code></pre>
+</div>
+<h3 id="instanceof-operator-with-pattern-matching"><code>instanceof</code> Operator (with Pattern Matching)</h3>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-warn">EXCEPTION</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">1: class Rodent {}
+2:
+3: public class Capybara extends Rodent {
+4:    public static void main(String[] args) {
+5:       Rodent rodent = new Rodent();
+6:       var capybara = (Capybara)rodent;  // ClassCastException
+7:    }
+8: }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">6:       if(rodent instanceof Capybara c) {
+7:          // Do stuff
+8:       }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class Bird {}
+ 
+public class Fish {
+   public static void main(String[] args) {
+      Fish fish = new Fish();
+      if (fish instanceof Bird b) {  // DOES NOT COMPILE
+         // Do stuff
+      } } }</code></pre>
+</div>
+<h3 id="polymorphism-overriding-vs-hiding">Polymorphism: Overriding vs. Hiding</h3>
+<p>Overridden instance methods always run the <strong>runtime object&#x27;s</strong> version (even when called from parent code):</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">class Penguin {
+   public int getHeight() { return 3; }
+   public void printInfo() {
+      System.out.print(this.getHeight());
+   } }
+ 
+public class EmperorPenguin extends Penguin {
+   public int getHeight() { return 8; }
+   public static void main(String []fish) {
+      new EmperorPenguin().printInfo();
+   } }</code></pre>
+</div>
+<p>Output: <code>8</code>.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">class Penguin {
+   public int getHeight() { return 3; }
+   public void printInfo() {
+      System.out.print(super.getHeight());  // DOES NOT COMPILE
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class EmperorPenguin extends Penguin {
+   public int getHeight() { return 8; }
+   public void printInfo() {
+      System.out.print(super.getHeight());
+   }
+   public static void main(String []fish) {
+      new EmperorPenguin().printInfo();  // 3
+   }
+}</code></pre>
+</div>
+<p>Hidden <code>static</code> methods and variables use the <strong>reference type / enclosing class</strong>:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">class Penguin {
+   public static int getHeight() { return 3; }
+   public void printInfo() {
+      System.out.println(this.getHeight());
+   } }
+ 
+public class CrestedPenguin extends Penguin {
+   public static int getHeight() { return 8; }
+   public static void main(String… fish) {
+      new CrestedPenguin().printInfo();
+   } }</code></pre>
+</div>
+<p>Output: <code>3</code>.</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">class Marsupial {
+   protected int age = 2;
+   public static boolean isBiped() {
+      return false;
+   } }
+ 
+public class Kangaroo extends Marsupial {
+   protected int age = 6;
+   public static boolean isBiped() {
+      return true;
+   }
+ 
+   public static void main(String[] args) {
+      Kangaroo joey = new Kangaroo();
+      Marsupial moey = joey;
+      System.out.println(joey.isBiped());
+      System.out.println(moey.isBiped());
+      System.out.println(joey.age);
+      System.out.println(moey.age);
+   } }</code></pre>
+</div>
+<p>Output: <code>true</code>, <code>false</code>, <code>6</code>, <code>2</code>.</p>
+<div class="callout callout-real"><span class="callout-icon">🚀</span><div class="callout-body"><p><strong>Real World Tip:</strong> Avoid hiding variables or static methods in production — it makes code confusing and hard to maintain.</p></div></div>
+</section>
+<section class="note-card accent-cyan" id="7-quick-interview-takeaways">
+<h2 class="sec-title"><span class="sec-dot" style="background:#06b6d4"></span>7. Quick Interview Takeaways</h2>
+<ul><li><strong>Interfaces</strong> support multiple inheritance, constants (<code>public static final</code>), <code>abstract</code>, <code>default</code> (backward compatibility), <code>static</code> (not inherited), and <code>private</code>/<code>private static</code> helper methods.</li><li><strong>Enums</strong> give type-safe fixed constants, implicitly <code>private</code> constructors, <code>values()</code>/<code>valueOf()</code>/<code>name()</code>/<code>ordinal()</code>, and exhaustive <code>switch</code>.</li><li><strong>Sealed classes/interfaces</strong> restrict direct subtypes (<code>final</code>, <code>sealed</code>, or <code>non-sealed</code>) and enable exhaustive pattern-matching <code>switch</code>.</li><li><strong>Records</strong> are implicitly <code>final</code> immutable data carriers generating constructor, accessors, <code>equals()</code>, <code>hashCode()</code>, <code>toString()</code>. Use <strong>compact constructors</strong> for validation/normalization, and <strong>Java 21 record patterns</strong> to deconstruct them cleanly.</li><li><strong>Nested classes:</strong> inner (needs outer instance), <code>static</code> nested (no outer instance; records are implicitly <code>static</code>), local (effectively final locals), anonymous (1 class or 1 interface).</li><li><strong>Polymorphism:</strong> Object type picks <strong>overridden methods</strong>; reference type picks <strong>accessible members</strong> &amp; <strong>hidden</strong> fields/static methods. Always prefer <code>instanceof</code> pattern matching over raw downcasting.</li></ul>
+</section>
+<section class="note-card accent-violet" id="8-hands-on-coding-tasks-src-ch07">
+<h2 class="sec-title"><span class="sec-dot" style="background:#8b5cf6"></span>8. Hands-on Coding Tasks (<code>src/ch07/</code>)</h2>
+<ol><li><a href="../src/ch07/Task1_InterfacesAndDefaults.java" class="inline-link"><code>Task1_InterfacesAndDefaults.java</code></a> — <code>default</code>, <code>static</code>, <code>private static</code> helpers, resolving duplicate defaults with <code>Interface.super.method()</code>.</li><li><a href="../src/ch07/Task2_EnumsPractice.java" class="inline-link"><code>Task2_EnumsPractice.java</code></a> — Simple &amp; complex enums, <code>values()</code>/<code>valueOf()</code>, exhaustive <code>switch</code>, per-constant methods.</li><li><a href="../src/ch07/Task3_SealedClassesAndSwitch.java" class="inline-link"><code>Task3_SealedClassesAndSwitch.java</code></a> — <code>sealed</code>, <code>final</code>, <code>non-sealed</code>, same-file subclasses, exhaustive pattern-matching <code>switch</code>.</li><li><a href="../src/ch07/Task4_RecordsAndPatternMatching.java" class="inline-link"><code>Task4_RecordsAndPatternMatching.java</code></a> — Compact &amp; overloaded constructors, <code>equals</code>/<code>toString</code>, Java 21 nested record patterns in <code>instanceof</code> &amp; <code>switch</code>.</li><li><a href="../src/ch07/Task5_NestedClasses.java" class="inline-link"><code>Task5_NestedClasses.java</code></a> — Inner (<code>outer.new Inner()</code>, <code>Outer.this.x</code>), <code>static</code> nested, local, and anonymous classes.</li><li><a href="../src/ch07/Task6_PolymorphismAndCasting.java" class="inline-link"><code>Task6_PolymorphismAndCasting.java</code></a> — Upcast/downcast, <code>instanceof</code> pattern matching, overriding vs hiding members.</li></ol>
+</section>
+
+      <div class="footer-nav">
+        <div><a class="nav-btn" href="ch06-class-design.html">← Chapter 6: Class Design</a></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="nav-btn" href="../quizzes/ch07-beyond-classes-quiz.html">Take Chapter 7 Quiz</a>
+          
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Theme toggle (persisted)
+    const root = document.documentElement;
+    const toggleBtn = document.getElementById("themeToggle");
+    function applyTheme(theme) {
+      root.setAttribute("data-theme", theme);
+      toggleBtn.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+      try { localStorage.setItem("ocp-notes-theme", theme); } catch {}
+    }
+    try {
+      const saved = localStorage.getItem("ocp-notes-theme");
+      if (saved === "light" || saved === "dark") applyTheme(saved);
+    } catch {}
+    toggleBtn.addEventListener("click", () => {
+      applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    // Copy button
+    function copyCode(btn) {
+      const code = btn.closest(".code-wrap").querySelector("pre code").textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = old), 1200);
+      });
+    }
+
+    // Lightweight Java syntax highlighter (safe single-pass regex)
+    const JAVA_TOKEN_RE = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*|@\w+|"{3}[\s\S]*?"{3}|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:public|private|protected|static|final|void|return|if|else|for|while|new|class|interface|enum|record|sealed|non-sealed|permits|instanceof|switch|case|when|package|import|throws|default|abstract|synchronized|native|strictfp|volatile|transient|extends|implements|super|this|boolean|byte|short|int|long|float|double|char|var|true|false|null)\b|\b(?:String|StringBuilder|StringBuffer|Object|CharSequence|Arrays|Math|BigInteger|BigDecimal|Integer|Long|Double|Float|Short|Character|Boolean|Number|LocalDate|LocalTime|LocalDateTime|ZonedDateTime|ZoneId|Period|Duration|Instant|ChronoUnit|Month|Locale|List|ArrayList|IOException|FileNotFoundException|RuntimeException|IllegalArgumentException|System|Collections)\b|\b\d+(?:[._]\d+)*[LlFfDd]?\b)/g;
+
+    function highlightJavaBlock(el) {
+      const src = el.textContent;
+      const highlighted = highlightText(src);
+      // Visually dim textbook line number prefixes (e.g., "10: ")
+      el.innerHTML = highlighted.replace(/(^|\n)([ \t]*<span class="tok-num">\d+<\/span>:\s*)/g, '$1<span class="tok-ln">$2</span>');
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function highlightText(text) {
+      let out = "";
+      let last = 0;
+      JAVA_TOKEN_RE.lastIndex = 0;
+      let m;
+      while ((m = JAVA_TOKEN_RE.exec(text)) !== null) {
+        out += escapeHtml(text.slice(last, m.index));
+        const tok = m[0];
+        let cls = "tok-kw";
+        if (tok.startsWith("//") || tok.startsWith("/*")) cls = "tok-cmt";
+        else if (tok.startsWith('"') || tok.startsWith("'")) cls = "tok-str";
+        else if (/^\d/.test(tok)) cls = "tok-num";
+        else if (/^[A-Z]/.test(tok)) cls = "tok-type";
+        out += `<span class="${cls}">${escapeHtml(tok)}</span>`;
+        last = m.index + tok.length;
+      }
+      out += escapeHtml(text.slice(last));
+      return out;
+    }
+
+    document.querySelectorAll("code.language-java").forEach(highlightJavaBlock);
+
+    // Scroll spy for sidebar TOC
+    const tocLinks = [...document.querySelectorAll(".toc-link")];
+    const sections = tocLinks
+      .map(a => document.querySelector(a.getAttribute("href")))
+      .filter(Boolean);
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          tocLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id));
+        }
+      });
+    }, { rootMargin: "-15% 0px -75% 0px" });
+    sections.forEach(sec => io.observe(sec));
+  </script>
+</body>
+</html>
