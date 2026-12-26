@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 9: Collections and Generics — OCP Java 21 Notes</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-elev: #121a30;
+      --card: #161f38;
+      --code-bg: #0d1326;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --border: #263354;
+      --link: #38bdf8;
+      --inline-code-bg: rgba(56, 189, 248, 0.14);
+      --inline-code-fg: #7dd3fc;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+      /* Syntax highlighting (dark) */
+      --tok-kw: #c084fc;
+      --tok-type: #38bdf8;
+      --tok-str: #34d399;
+      --tok-num: #fbbf24;
+      --tok-cmt: #64748b;
+      --tok-ln: #475569;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --code-bg: #0f172a;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --link: #0284c7;
+      --inline-code-bg: #e0f2fe;
+      --inline-code-fg: #0369a1;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 450px at 10% -5%, rgba(99, 102, 241, 0.16), transparent 60%),
+        radial-gradient(700px 400px at 90% 5%, rgba(6, 182, 212, 0.14), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.62;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #f59e0b 0%, #ef4444 52%, #8b5cf6 100%);
+      color: #fff;
+      padding: 40px 24px 36px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+    }
+
+    .hero-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(1.9rem, 4vw, 2.7rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      max-width: 680px;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 1.02rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: #fff;
+      background: rgba(15, 23, 42, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .hero-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(15, 23, 42, 0.48);
+    }
+
+    .hero-btn-solid {
+      background: #fff;
+      color: #0f172a;
+      border-color: #fff;
+    }
+
+    .hero-btn-solid:hover {
+      background: #f1f5f9;
+    }
+
+    .layout {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 26px 20px 64px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 18px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 14px;
+      max-height: calc(100vh - 36px);
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 10px 8px;
+    }
+
+    .toc-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.87rem;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .toc-link:hover,
+    .toc-link.active {
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .toc-h2 {
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .toc-h3 {
+      padding-left: 22px;
+      font-size: 0.82rem;
+    }
+
+    .toc-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .content {
+      min-width: 0;
+      display: grid;
+      gap: 20px;
+    }
+
+    .note-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid #38bdf8;
+    }
+
+    .accent-cyan { border-top-color: #06b6d4; }
+    .accent-violet { border-top-color: #8b5cf6; }
+    .accent-emerald { border-top-color: #10b981; }
+    .accent-amber { border-top-color: #f59e0b; }
+    .accent-rose { border-top-color: #f43f5e; }
+    .accent-sky { border-top-color: #38bdf8; }
+
+    .sec-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 14px;
+      font-size: 1.45rem;
+      letter-spacing: -0.015em;
+      scroll-margin-top: 20px;
+    }
+
+    .sec-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 1.15rem;
+      color: var(--text);
+      padding-bottom: 5px;
+      border-bottom: 1px dashed var(--border);
+      scroll-margin-top: 20px;
+    }
+
+    h4 {
+      margin: 18px 0 8px;
+      font-size: 1rem;
+      color: var(--link);
+    }
+
+    p { margin: 10px 0; }
+    ul, ol { margin: 10px 0; padding-left: 22px; }
+    li { margin: 4px 0; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--inline-code-bg);
+      color: var(--inline-code-fg);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .inline-link {
+      color: var(--link);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px dotted var(--link);
+    }
+
+    .inline-link:hover { opacity: 0.85; }
+
+    .code-wrap {
+      margin: 12px 0 16px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--code-bg);
+      border: 1px solid #263354;
+    }
+
+    .code-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      background: rgba(30, 41, 59, 0.85);
+      border-bottom: 1px solid #263354;
+      gap: 8px;
+    }
+
+    .code-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .code-lang {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+    }
+
+    .code-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-err {
+      background: rgba(244, 63, 94, 0.22);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.5);
+    }
+
+    .badge-warn {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+    }
+
+    .copy-btn {
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.52;
+      color: #e2e8f0;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      border-radius: 0;
+      font-size: inherit;
+    }
+
+    .tok-kw { color: var(--tok-kw); font-weight: 600; }
+    .tok-type { color: var(--tok-type); }
+    .tok-str { color: var(--tok-str); }
+    .tok-num { color: var(--tok-num); }
+    .tok-cmt { color: var(--tok-cmt); font-style: italic; }
+    .tok-ln { color: var(--tok-ln); user-select: none; }
+    .tok-ln .tok-num { color: var(--tok-ln); }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 10px 14px;
+      background: linear-gradient(90deg, rgba(99, 102, 241, 0.25), rgba(6, 182, 212, 0.22));
+      color: var(--text);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: rgba(148, 163, 184, 0.05);
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    .callout {
+      display: flex;
+      gap: 12px;
+      margin: 14px 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border-left: 4px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.09);
+    }
+
+    .callout-real {
+      border-left-color: #a855f7;
+      background: rgba(168, 85, 247, 0.1);
+    }
+
+    .callout-warn {
+      border-left-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .callout-tip {
+      border-left-color: #10b981;
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .callout-icon {
+      font-size: 1.25rem;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+
+    .callout-body p:first-child { margin-top: 0; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body ul { margin: 6px 0 0; }
+
+    .footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--link);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+        max-height: none;
+      }
+      .note-card {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <span class="hero-pill">OCP Java SE 21 &bull; Chapter 9</span>
+        <h1>Collections and Generics</h1>
+        <p>List, Set, Queue/Deque, Map, merge(), Comparable vs Comparator, Java 21 Sequenced Collections, Unmodifiable Views, Type Erasure &amp; Bounded Wildcards</p>
+      </div>
+      <div class="hero-actions">
+        <a class="hero-btn hero-btn-solid" href="../quizzes/ch09-collections-and-generics-quiz.html">Take 15-Q Quiz</a>
+        <a class="hero-btn" href="https://github.com/sroopsai/OCJP21StudyGuide/tree/main/src/ch09" target="_blank" rel="noopener">Coding Tasks</a>
+        <button class="hero-btn" id="themeToggle" type="button">Light Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-title">On This Page</div>
+      <a class="toc-link toc-h2" href="#1-common-collection-apis"><span class="toc-dot" style="background:#06b6d4"></span>1. Common Collection APIs</a>
+      <a class="toc-link toc-h3" href="#generic-types-shorteners">Generic Types &amp; Shorteners</a>
+      <a class="toc-link toc-h3" href="#core-collection-methods">Core Collection Methods</a>
+      <a class="toc-link toc-h2" href="#2-list-interface"><span class="toc-dot" style="background:#8b5cf6"></span>2. The List Interface</a>
+      <a class="toc-link toc-h3" href="#list-factories">List Factory Methods</a>
+      <a class="toc-link toc-h3" href="#list-methods">List Methods &amp; remove()</a>
+      <a class="toc-link toc-h3" href="#list-to-array">Converting List to Array</a>
+      <a class="toc-link toc-h2" href="#3-set-interface"><span class="toc-dot" style="background:#10b981"></span>3. The Set Interface</a>
+      <a class="toc-link toc-h2" href="#4-queue-and-deque"><span class="toc-dot" style="background:#f59e0b"></span>4. Queue &amp; Deque</a>
+      <a class="toc-link toc-h2" href="#5-map-interface"><span class="toc-dot" style="background:#f43f5e"></span>5. The Map Interface</a>
+      <a class="toc-link toc-h3" href="#map-methods">Map Methods &amp; Iteration</a>
+      <a class="toc-link toc-h3" href="#map-merge">Merging Data (Table 9.7)</a>
+      <a class="toc-link toc-h2" href="#6-sorting-data"><span class="toc-dot" style="background:#38bdf8"></span>6. Sorting Data</a>
+      <a class="toc-link toc-h3" href="#comparable-vs-comparator">Comparable vs Comparator</a>
+      <a class="toc-link toc-h3" href="#chaining-comparators">Multi-Field Comparators</a>
+      <a class="toc-link toc-h3" href="#sorting-and-searching">Sorting, binarySearch &amp; TreeSet</a>
+      <a class="toc-link toc-h2" href="#7-sequenced-collections"><span class="toc-dot" style="background:#06b6d4"></span>7. Sequenced Collections (Java 21)</a>
+      <a class="toc-link toc-h2" href="#8-reviewing-collection-types"><span class="toc-dot" style="background:#8b5cf6"></span>8. Views &amp; Collection Matrix</a>
+      <a class="toc-link toc-h2" href="#9-working-with-generics"><span class="toc-dot" style="background:#10b981"></span>9. Working with Generics</a>
+      <a class="toc-link toc-h3" href="#type-erasure">Type Erasure &amp; Overrides</a>
+      <a class="toc-link toc-h3" href="#generic-interfaces-methods-records">Interfaces, Methods &amp; Records</a>
+      <a class="toc-link toc-h3" href="#bounded-wildcards">Wildcards (?, extends, super)</a>
+      <a class="toc-link toc-h3" href="#putting-it-all-together">Putting It All Together</a>
+      <a class="toc-link toc-h2" href="#10-quick-interview-takeaways"><span class="toc-dot" style="background:#f59e0b"></span>10. Quick Interview Takeaways</a>
+      <a class="toc-link toc-h2" href="#11-hands-on-coding-tasks-src-ch09"><span class="toc-dot" style="background:#38bdf8"></span>11. Hands-on Coding Tasks</a>
+    </aside>
+
+    <main class="content">
+      <section class="note-card accent-cyan" id="1-common-collection-apis">
+<h2 class="sec-title"><span class="sec-dot" style="background:#06b6d4"></span>1. Using Common Collection APIs</h2>
+<p>The Java Collections Framework (<code>java.util</code>) revolves around four core interfaces. Note that <strong><code>Map</code> does NOT extend <code>Collection</code></strong> because it stores key/value pairs and needs different methods.</p>
+<ul>
+  <li><strong><code>List</code>:</strong> Ordered collection that allows duplicates; indexed by <code>int</code>.</li>
+  <li><strong><code>Set</code>:</strong> Collection that does <strong>not</strong> allow duplicates.</li>
+  <li><strong><code>Queue</code> / <code>Deque</code>:</strong> Orders elements for processing (<code>Deque</code> = double-ended queue).</li>
+  <li><strong><code>Map</code>:</strong> Maps unique keys to values (duplicate values allowed).</li>
+</ul>
+
+<h3 id="generic-types-shorteners">Understanding Generic Types, Diamond Operator &amp; <code>var</code></h3>
+<p>Generics provide compile-time type safety and eliminate manual casts:</p>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">List numbers = new ArrayList(List.of(1,2,3));
+Integer element = (Integer)numbers.get(0);  // Required cast to compile
+numbers.add(&quot;Welcome to the zoo!&quot;);         // Unrelated types allowed
+
+List&lt;Integer&gt; numbers = new ArrayList&lt;Integer&gt;(List.of(1,2,3));
+Integer element = numbers.get(0);    // No cast required
+numbers.add(&quot;Welcome to the zoo!&quot;);  // DOES NOT COMPILE</code></pre>
+</div>
+
+<p>Shorten declarations with the <strong>diamond operator <code>&lt;&gt;</code></strong> (right side only!) or <strong><code>var</code></strong> (infers from right side):</p>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">List&lt;Integer&gt; list = new ArrayList&lt;&gt;();
+Map&lt;Long,List&lt;Integer&gt;&gt; mapOfLists = new HashMap&lt;&gt;();
+
+List&lt;&gt; list = new ArrayList&lt;Integer&gt;();      // DOES NOT COMPILE
+class InvalidUse {
+   void use(List&lt;&gt; data) {}                  // DOES NOT COMPILE
+}
+
+var list = new ArrayList&lt;Integer&gt;();
+var mapOfLists = new HashMap&lt;Long,List&lt;Integer&gt;&gt;();
+var map = new HashMap&lt;&gt;(); // Compiles as HashMap&lt;Object, Object&gt;!</code></pre>
+</div>
+
+<h3 id="core-collection-methods">Core <code>Collection</code> Methods</h3>
+<ul>
+  <li><code>boolean add(E e)</code> — <code>List</code> returns <code>true</code>; <code>Set</code> returns <code>false</code> on duplicate.</li>
+  <li><code>boolean remove(Object o)</code> — removes <strong>one</strong> matching element; returns whether found.</li>
+  <li><code>boolean isEmpty()</code> / <code>int size()</code> / <code>void clear()</code> / <code>boolean contains(Object o)</code> (uses <code>equals()</code>).</li>
+  <li><code>boolean removeIf(Predicate&lt;? super E&gt; filter)</code> — removes all matching items.</li>
+  <li><code>void forEach(Consumer&lt;? super T&gt; action)</code> — iterates via lambda or method reference.</li>
+  <li><code>boolean equals(Object o)</code> — <code>List</code> checks order; <code>Set</code> ignores order; different types return <code>false</code>.</li>
+</ul>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">Collection&lt;String&gt; list = new ArrayList&lt;&gt;();
+list.add(&quot;Magician&quot;);
+list.add(&quot;Assistant&quot;);
+list.removeIf(s -&gt; s.startsWith(&quot;A&quot;)); // [Magician]
+
+Collection&lt;String&gt; set = new HashSet&lt;&gt;();
+set.add(&quot;Wand&quot;);
+set.add(&quot;&quot;);
+set.removeIf(String::isEmpty);         // [Wand]
+
+Collection&lt;String&gt; cats = List.of(&quot;Annie&quot;, &quot;Ripley&quot;);
+cats.forEach(System.out::println);
+
+// Enhanced for &amp; Iterator
+for (String element: coll)
+   System.out.println(element);
+
+Iterator&lt;String&gt; iter = coll.iterator();
+while(iter.hasNext()) {
+   String name = iter.next();
+   System.out.println(name);
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var list1 = List.of(1, 2);
+var list2 = List.of(2, 1);
+var set1 = Set.of(1, 2);
+var set2 = Set.of(2, 1);
+
+System.out.println(list1.equals(list2));  // false (order matters)
+System.out.println(set1.equals(set2));    // true  (order ignored)
+System.out.println(list1.equals(set1));   // false (different types)</code></pre>
+</div>
+
+<div class="callout callout-warn">
+  <div class="callout-icon">⚠️</div>
+  <div class="callout-body">
+    <p><strong>Unboxing <code>null</code>s throws <code>NullPointerException</code>:</strong></p>
+    <p><code>var heights = new ArrayList&lt;Integer&gt;(); heights.add(null); int h = heights.get(0); // NullPointerException</code></p>
+  </div>
+</div>
+</section>
+
+<section class="note-card accent-violet" id="2-list-interface">
+<h2 class="sec-title"><span class="sec-dot" style="background:#8b5cf6"></span>2. Using the <code>List</code> Interface</h2>
+<ul>
+  <li><strong><code>ArrayList</code>:</strong> Resizable array; <strong>O(1)</strong> random access by index; default go-to list.</li>
+  <li><strong><code>LinkedList</code>:</strong> Implements both <code>List</code> and <code>Deque</code>; <strong>O(1)</strong> add/remove at both ends, O(n) by arbitrary index.</li>
+</ul>
+
+<h3 id="list-factories">Table 9.1 — Factory Methods to Create a <code>List</code></h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Method</th><th>Description</th><th>Add?</th><th>Replace?</th><th>Delete?</th></tr></thead>
+  <tbody>
+    <tr><td><code>Arrays.asList(varargs)</code></td><td>Fixed-size list backed by an array</td><td>No</td><td><strong>Yes</strong></td><td>No</td></tr>
+    <tr><td><code>List.of(varargs)</code></td><td>Immutable list</td><td>No</td><td>No</td><td>No</td></tr>
+    <tr><td><code>List.copyOf(collection)</code></td><td>Immutable list copy of original collection</td><td>No</td><td>No</td><td>No</td></tr>
+  </tbody>
+</table></div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-warn">EXCEPTION</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">String[] array = new String[] {&quot;a&quot;, &quot;b&quot;, &quot;c&quot;};
+List&lt;String&gt; asList = Arrays.asList(array); // [a, b, c]
+List&lt;String&gt; of = List.of(array);           // [a, b, c]
+List&lt;String&gt; copy = List.copyOf(asList);    // [a, b, c]
+
+array[0] = &quot;z&quot;;
+System.out.println(asList);                 // [z, b, c]
+System.out.println(of);                     // [a, b, c]
+System.out.println(copy);                   // [a, b, c]
+
+asList.set(0, &quot;x&quot;);
+System.out.println(Arrays.toString(array)); // [x, b, c]
+
+of.set(0, &quot;y&quot;);    // UnsupportedOperationException
+copy.set(0, &quot;y&quot;);  // UnsupportedOperationException
+asList.add(&quot;z&quot;);   // UnsupportedOperationException
+of.remove(0);      // UnsupportedOperationException
+copy.remove(0);    // UnsupportedOperationException</code></pre>
+</div>
+
+<p>Common constructors: <code>new LinkedList&lt;String&gt;()</code>, <code>new LinkedList&lt;String&gt;(linked1)</code>, <code>new ArrayList&lt;String&gt;()</code>, <code>new ArrayList&lt;String&gt;(list1)</code>, and <code>new ArrayList&lt;String&gt;(10)</code> (initial capacity).</p>
+
+<h3 id="list-methods">Table 9.2 — <code>List</code> Methods &amp; Overloaded <code>remove()</code></h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Method</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>boolean add(E e)</code></td><td>Adds element to end</td></tr>
+    <tr><td><code>void add(int index, E e)</code></td><td>Inserts at index and shifts remaining elements right</td></tr>
+    <tr><td><code>E get(int index)</code></td><td>Returns element at index</td></tr>
+    <tr><td><code>int indexOf(Object o)</code> / <code>lastIndexOf(Object o)</code></td><td>First / last matching index, or <code>-1</code></td></tr>
+    <tr><td><code>E remove(int index)</code></td><td>Removes element at index and shifts left</td></tr>
+    <tr><td><code>default void replaceAll(UnaryOperator&lt;E&gt; op)</code></td><td>Replaces every element with operator result</td></tr>
+    <tr><td><code>E set(int index, E e)</code></td><td>Replaces at index and returns previous (throws <code>IndexOutOfBoundsException</code> if invalid)</td></tr>
+    <tr><td><code>default void sort(Comparator&lt;? super E&gt; c)</code></td><td>Sorts list in place</td></tr>
+  </tbody>
+</table></div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var numbers = Arrays.asList(1, 2, 3);
+numbers.replaceAll(x -&gt; x*2);
+System.out.println(numbers);   // [2, 4, 6]
+
+// Classic exam trap: remove(int index) vs remove(Object o)!
+var list = new LinkedList&lt;Integer&gt;();
+list.add(3);
+list.add(2);
+list.add(1);
+list.remove(2);                  // removes INDEX 2 (value 1) -&gt; [3, 2]
+list.remove(Integer.valueOf(2)); // removes VALUE 2           -&gt; [3]
+System.out.println(list);        // [3]</code></pre>
+</div>
+
+<h3 id="list-to-array">Converting from <code>List</code> to an Array</h3>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">List&lt;String&gt; list = new ArrayList&lt;&gt;();
+list.add(&quot;hawk&quot;);
+list.add(&quot;robin&quot;);
+Object[] objectArray = list.toArray();
+String[] stringArray = list.toArray(new String[0]); // right-sized copy
+list.clear();
+System.out.println(objectArray.length);     // 2
+System.out.println(stringArray.length);     // 2</code></pre>
+</div>
+</section>
+
+<section class="note-card accent-emerald" id="3-set-interface">
+<h2 class="sec-title"><span class="sec-dot" style="background:#10b981"></span>3. Using the <code>Set</code> Interface</h2>
+<p>Sets reject duplicates using <code>equals()</code> (and <code>hashCode()</code> for hash-based sets). Factories: <code>Set.of(...)</code> and <code>Set.copyOf(...)</code>.</p>
+<ul>
+  <li><strong><code>HashSet</code>:</strong> Hash table; uses <code>hashCode()</code>; arbitrary iteration order.</li>
+  <li><strong><code>LinkedHashSet</code>:</strong> Hash table + linked list; preserves insertion / encounter order.</li>
+  <li><strong><code>TreeSet</code>:</strong> Sorted tree; natural/Comparator order; <strong>no <code>null</code> elements</strong>.</li>
+</ul>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">Set&lt;Integer&gt; set = new HashSet&lt;&gt;();      // prints e.g. 66,8,10,
+// Set&lt;Integer&gt; set = new LinkedHashSet&lt;&gt;(); // prints 66,10,8,
+// Set&lt;Integer&gt; set = new TreeSet&lt;&gt;();       // prints 8,10,66,
+boolean b1 = set.add(66);  // true
+boolean b2 = set.add(10);  // true
+boolean b3 = set.add(66);  // false
+boolean b4 = set.add(8);   // true
+for (Integer value: set)
+   System.out.print(value + &quot;,&quot;);</code></pre>
+</div>
+</section>
+
+<section class="note-card accent-amber" id="4-queue-and-deque">
+<h2 class="sec-title"><span class="sec-dot" style="background:#f59e0b"></span>4. Using <code>Queue</code> and <code>Deque</code></h2>
+<p><strong><code>ArrayDeque</code></strong> is a pure double-ended queue; <strong><code>LinkedList</code></strong> implements both <code>List</code> and <code>Deque</code>. Each operation comes in two flavors: <strong>throws exception</strong> (bold) vs <strong>returns <code>null</code>/<code>false</code></strong>.</p>
+
+<h4>Table 9.3 — <code>Queue</code> methods (FIFO)</h4>
+<div class="table-wrap"><table>
+  <thead><tr><th>Functionality</th><th>Throws exception</th><th>Returns special value</th></tr></thead>
+  <tbody>
+    <tr><td>Add to back</td><td><code>boolean <strong>add</strong>(E e)</code></td><td><code>boolean offer(E e)</code></td></tr>
+    <tr><td>Read from front</td><td><code>E <strong>element</strong>()</code></td><td><code>E peek()</code></td></tr>
+    <tr><td>Get &amp; remove from front</td><td><code>E <strong>remove</strong>()</code></td><td><code>E poll()</code></td></tr>
+  </tbody>
+</table></div>
+
+<h4>Table 9.4 — <code>Deque</code> methods (Double-ended)</h4>
+<div class="table-wrap"><table>
+  <thead><tr><th>Functionality</th><th>Throws exception</th><th>Returns special value</th></tr></thead>
+  <tbody>
+    <tr><td>Add to front</td><td><code>void <strong>addFirst</strong>(E e)</code></td><td><code>boolean offerFirst(E e)</code></td></tr>
+    <tr><td>Add to back</td><td><code>void <strong>addLast</strong>(E e)</code></td><td><code>boolean offerLast(E e)</code></td></tr>
+    <tr><td>Read from front</td><td><code>E <strong>getFirst</strong>()</code></td><td><code>E peekFirst()</code></td></tr>
+    <tr><td>Read from back</td><td><code>E <strong>getLast</strong>()</code></td><td><code>E peekLast()</code></td></tr>
+    <tr><td>Get &amp; remove from front</td><td><code>E <strong>removeFirst</strong>()</code></td><td><code>E pollFirst()</code></td></tr>
+    <tr><td>Get &amp; remove from back</td><td><code>E <strong>removeLast</strong>()</code></td><td><code>E pollLast()</code></td></tr>
+  </tbody>
+</table></div>
+
+<h4>Table 9.5 — Using a <code>Deque</code> as a LIFO Stack</h4>
+<div class="table-wrap"><table>
+  <thead><tr><th>Functionality</th><th>Method</th></tr></thead>
+  <tbody>
+    <tr><td>Add to front/top</td><td><code>void push(E e)</code></td></tr>
+    <tr><td>Remove from front/top</td><td><code>E pop()</code></td></tr>
+    <tr><td>Peek front/top</td><td><code>E peek()</code></td></tr>
+  </tbody>
+</table></div>
+</section>
+
+<section class="note-card accent-rose" id="5-map-interface">
+<h2 class="sec-title"><span class="sec-dot" style="background:#f43f5e"></span>5. Using the <code>Map</code> Interface</h2>
+<p><strong><code>HashMap</code></strong> (hash table, arbitrary order), <strong><code>LinkedHashMap</code></strong> (insertion / encounter order), <strong><code>TreeMap</code></strong> (sorted keys, <strong>no <code>null</code> keys</strong>). Factories: <code>Map.of(k1, v1, ...)</code> (up to 10 pairs), <code>Map.ofEntries(Map.entry(k, v), ...)</code>, and <code>Map.copyOf(map)</code>.</p>
+
+<h3 id="map-methods">Table 9.6 — Key <code>Map</code> Methods</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Method</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>void clear()</code> / <code>isEmpty()</code> / <code>size()</code></td><td>Clear, check empty, entry count</td></tr>
+    <tr><td><code>boolean containsKey(Object k)</code> / <code>containsValue(Object v)</code></td><td>Check key or value separately (<code>map.contains()</code> does <strong>not</strong> exist!)</td></tr>
+    <tr><td><code>Set&lt;Map.Entry&lt;K,V&gt;&gt; entrySet()</code></td><td>Set of key/value pairs</td></tr>
+    <tr><td><code>Set&lt;K&gt; keySet()</code> / <code>Collection&lt;V&gt; values()</code></td><td>All keys / all values</td></tr>
+    <tr><td><code>void forEach(BiConsumer&lt;K,V&gt; action)</code></td><td>Loop through each key/value pair</td></tr>
+    <tr><td><code>V get(Object k)</code> / <code>getOrDefault(Object k, V def)</code></td><td>Get value or <code>null</code> / default</td></tr>
+    <tr><td><code>V put(K k, V v)</code> / <code>putIfAbsent(K k, V v)</code></td><td>Insert or replace (<code>putIfAbsent</code> treats <code>null</code> value as absent!)</td></tr>
+    <tr><td><code>V remove(Object k)</code></td><td>Remove and return mapped value or <code>null</code></td></tr>
+    <tr><td><code>V replace(K k, V v)</code> / <code>replaceAll(BiFunction&lt;K,V,V&gt;)</code></td><td>Update only if key exists</td></tr>
+    <tr><td><code>V merge(K k, V v, BiFunction&lt;V,V,V&gt; func)</code></td><td>Combine old &amp; new values (see Table 9.7)</td></tr>
+  </tbody>
+</table></div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">void addElementsAndPrint(Map&lt;String, String&gt; map) {
+   map.put(&quot;koala&quot;, &quot;bamboo&quot;);
+   map.put(&quot;lion&quot;, &quot;meat&quot;);
+   map.put(&quot;giraffe&quot;, &quot;leaf&quot;);
+   String food = map.get(&quot;koala&quot;); // bamboo
+   for (String key: map.keySet())
+      System.out.print(key + &quot;,&quot;);
+}
+addElementsAndPrint(new HashMap&lt;&gt;());        // koala,giraffe,lion,
+addElementsAndPrint(new LinkedHashMap&lt;&gt;());  // koala,lion,giraffe,
+addElementsAndPrint(new TreeMap&lt;&gt;());        // giraffe,koala,lion,
+
+// Iteration
+map.forEach((k, v) -&gt; System.out.println(v));
+map.values().forEach(System.out::println);
+map.entrySet().forEach(e -&gt; System.out.println(e.getKey() + &quot; &quot; + e.getValue()));</code></pre>
+</div>
+
+<h3 id="map-merge">Merging Data — Table 9.7 (<code>merge()</code> Behavior)</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>If the requested key…</th><th>And mapping function returns…</th><th>Then:</th></tr></thead>
+  <tbody>
+    <tr><td>Has a <code>null</code> value in map</td><td>N/A (not called!)</td><td>Set key's value to the <code>value</code> parameter.</td></tr>
+    <tr><td>Has a non-<code>null</code> value in map</td><td><code>null</code></td><td><strong>Remove key</strong> from map.</td></tr>
+    <tr><td>Has a non-<code>null</code> value in map</td><td>Non-<code>null</code> value</td><td>Set value to mapping function result.</td></tr>
+    <tr><td>Is not in map</td><td>N/A (not called!)</td><td>Add key with <code>value</code> parameter directly.</td></tr>
+  </tbody>
+</table></div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">BiFunction&lt;String, String, String&gt; mapper = (v1, v2)
+   -&gt; v1.length()&gt; v2.length() ? v1: v2;
+
+Map&lt;String, String&gt; favorites = new HashMap&lt;&gt;();
+favorites.put(&quot;Jenny&quot;, &quot;Bus Tour&quot;);
+favorites.put(&quot;Tom&quot;, &quot;Tram&quot;);
+
+String jenny = favorites.merge(&quot;Jenny&quot;, &quot;Skyride&quot;, mapper); // Bus Tour
+String tom = favorites.merge(&quot;Tom&quot;, &quot;Skyride&quot;, mapper);     // Skyride
+System.out.println(favorites); // {Tom=Skyride, Jenny=Bus Tour}</code></pre>
+</div>
+</section>
+
+<section class="note-card accent-sky" id="6-sorting-data">
+<h2 class="sec-title"><span class="sec-dot" style="background:#38bdf8"></span>6. Sorting Data</h2>
+<p>String sorting follows Unicode ("<strong>7Up</strong>": numbers &lt; uppercase &lt; lowercase). Return contract for <code>compareTo()</code> / <code>compare()</code>: <code>&lt; 0</code> (smaller), <code>0</code> (equal), <code>&gt; 0</code> (larger).</p>
+
+<h3 id="comparable-vs-comparator">Table 9.8 — <code>Comparable</code> vs <code>Comparator</code></h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Difference</th><th><code>Comparable</code></th><th><code>Comparator</code></th></tr></thead>
+  <tbody>
+    <tr><td>Package</td><td><code>java.lang</code></td><td><code>java.util</code></td></tr>
+    <tr><td>Implemented by class being compared?</td><td><strong>Yes</strong></td><td><strong>No</strong></td></tr>
+    <tr><td>Method name</td><td><code>compareTo(T o)</code></td><td><code>compare(T o1, T o2)</code></td></tr>
+    <tr><td>Parameters</td><td>1</td><td>2</td></tr>
+    <tr><td>Common as a lambda?</td><td>No</td><td><strong>Yes</strong></td></tr>
+  </tbody>
+</table></div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public record Duck(String name, int weight) implements Comparable&lt;Duck&gt; {
+   public int compareTo(Duck d) {
+      return name.compareTo(d.name);
+   }
+   public String toString() { return name; }
+}
+
+Comparator&lt;Duck&gt; byWeight = (d1, d2) -&gt; d1.weight() - d2.weight();
+Comparator&lt;Duck&gt; byWeightRef = Comparator.comparing(Duck::weight);</code></pre>
+</div>
+<p><em>Best practice:</em> keep <code>compareTo()</code> <strong>consistent with <code>equals()</code></strong> (<code>x.equals(y) == true</code> iff <code>x.compareTo(y) == 0</code>), especially for sorted sets/maps.</p>
+
+<h3 id="chaining-comparators">Tables 9.9 &amp; 9.10 — Building &amp; Chaining <code>Comparator</code>s</h3>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">Comparator&lt;Squirrel&gt; c = Comparator.comparing(Squirrel::species)
+   .thenComparingInt(Squirrel::weight);
+
+var desc = Comparator.comparing(Squirrel::species).reversed();</code></pre>
+</div>
+<ul>
+  <li><strong>Static helpers (Table 9.9):</strong> <code>comparing()</code>, <code>comparingDouble()</code>, <code>comparingInt()</code>, <code>comparingLong()</code>, <code>naturalOrder()</code>, <code>reverseOrder()</code>.</li>
+  <li><strong>Default chainers (Table 9.10):</strong> <code>reversed()</code>, <code>thenComparing()</code>, <code>thenComparingDouble()</code>, <code>thenComparingInt()</code>, <code>thenComparingLong()</code>.</li>
+</ul>
+
+<h3 id="sorting-and-searching">Sorting, <code>binarySearch()</code> &amp; <code>TreeSet</code></h3>
+<ul>
+  <li><code>Collections.sort(list)</code> requires <code>Comparable</code> (compile error otherwise); pass a <code>Comparator</code> if not.</li>
+  <li><code>Collections.binarySearch(list, key)</code> requires a <strong>sorted</strong> list (returns <code>-(insertionPoint) - 1</code> if absent; undefined if unsorted or mismatched comparator!).</li>
+  <li><code>new TreeSet&lt;Rabbit&gt;()</code> compiles even if <code>Rabbit</code> isn't <code>Comparable</code>, but throws <strong><code>ClassCastException</code> at runtime</strong> on the first <code>add()</code> unless you supply a <code>Comparator</code>.</li>
+</ul>
+</section>
+
+<section class="note-card accent-cyan" id="7-sequenced-collections">
+<h2 class="sec-title"><span class="sec-dot" style="background:#06b6d4"></span>7. Sequenced Collections (New in Java 21)</h2>
+<p>Collections with a well-defined encounter order implement <code>SequencedCollection</code>, <code>SequencedSet</code>, or <code>SequencedMap</code>. <strong>Notable exceptions (NOT sequenced): <code>HashSet</code> and <code>HashMap</code>!</strong></p>
+<ul>
+  <li><strong><code>SequencedCollection</code> (Table 9.11):</strong> <code>addFirst</code>, <code>addLast</code>, <code>getFirst</code>, <code>getLast</code>, <code>removeFirst</code>, <code>removeLast</code>, <code>reversed()</code>. <em>(Note: calling <code>addFirst</code>/<code>addLast</code> on a <code>TreeSet</code> throws <code>UnsupportedOperationException</code> because it's sorted!)</em></li>
+  <li><strong><code>SequencedMap</code> (Table 9.12):</strong> <code>firstEntry</code>, <code>lastEntry</code>, <code>pollFirstEntry</code>, <code>pollLastEntry</code>, <code>putFirst</code>, <code>putLast</code>, <code>reversed()</code>.</li>
+</ul>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-warn">EXCEPTION</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var visitArrayList = new ArrayList&lt;String&gt;(List.of(&quot;Bluey&quot;, &quot;Bingo&quot;, &quot;Socks&quot;));
+var visitTreeSet = new TreeSet&lt;String&gt;(Set.of(&quot;Tom&quot;, &quot;Jerry&quot;));
+
+visitArrayList.addLast(visitArrayList.removeFirst()); // OK
+visitTreeSet.addLast(visitTreeSet.removeFirst());     // UnsupportedOperationException</code></pre>
+</div>
+</section>
+
+<section class="note-card accent-violet" id="8-reviewing-collection-types">
+<h2 class="sec-title"><span class="sec-dot" style="background:#8b5cf6"></span>8. Unmodifiable Views &amp; Collection Matrix</h2>
+<p><code>Collections.unmodifiableCollection / List / Set / Map</code> return a <strong>read-only view</strong>: mutating through the view throws <code>UnsupportedOperationException</code>, while changes to the <strong>underlying collection</strong> are still visible through the view!</p>
+
+<h4>Table 9.14 — Collection Classes Overview</h4>
+<div class="table-wrap"><table>
+  <thead><tr><th>Class</th><th>Interfaces</th><th>Ordered?</th><th>Sorted?</th><th><code>hashCode</code>?</th><th><code>compareTo</code>?</th></tr></thead>
+  <tbody>
+    <tr><td><code>ArrayDeque</code></td><td><code>Deque</code>, <code>SequencedCollection</code></td><td>Yes</td><td>No</td><td>No</td><td>No</td></tr>
+    <tr><td><code>ArrayList</code></td><td><code>List</code>, <code>SequencedCollection</code></td><td>Yes</td><td>No</td><td>No</td><td>No</td></tr>
+    <tr><td><code>HashMap</code></td><td><code>Map</code></td><td>No</td><td>No</td><td>Yes</td><td>No</td></tr>
+    <tr><td><code>HashSet</code></td><td><code>Set</code></td><td>No</td><td>No</td><td>Yes</td><td>No</td></tr>
+    <tr><td><code>LinkedList</code></td><td><code>Deque</code>, <code>List</code>, <code>SequencedCollection</code></td><td>Yes</td><td>No</td><td>No</td><td>No</td></tr>
+    <tr><td><code>LinkedHashSet</code></td><td><code>Set</code>, <code>SequencedSet</code></td><td>Yes</td><td>No</td><td>No</td><td>No</td></tr>
+    <tr><td><code>LinkedHashMap</code></td><td><code>Map</code>, <code>SequencedMap</code></td><td>Yes</td><td>No</td><td>No</td><td>No</td></tr>
+    <tr><td><code>TreeMap</code></td><td><code>Map</code>, <code>SequencedMap</code></td><td>Yes</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+    <tr><td><code>TreeSet</code></td><td><code>Set</code>, <code>SequencedCollection</code>, <code>SequencedSet</code></td><td>Yes</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+  </tbody>
+</table></div>
+<p><em>Legacy classes (not on exam):</em> <code>Vector</code> (List), <code>Hashtable</code> (Map), <code>Stack</code> (List).</p>
+</section>
+
+<section class="note-card accent-emerald" id="9-working-with-generics">
+<h2 class="sec-title"><span class="sec-dot" style="background:#10b981"></span>9. Working with Generics</h2>
+<p>Naming conventions: <code>E</code> (element), <code>K</code> (key), <code>V</code> (value), <code>N</code> (number), <code>T</code> (type), <code>S, U, V</code> (multiple).</p>
+
+<h3 id="type-erasure">Type Erasure, Overloading &amp; Covariant Returns</h3>
+<p>After compilation, the compiler removes generic type syntax and replaces <code>T</code> with <code>Object</code> (inserting casts automatically). This process is <strong>type erasure</strong>:</p>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class LongTailAnimal {
+   protected void chew(List&lt;Object&gt; input) {}
+   protected void chew(List&lt;Double&gt; input) {}  // DOES NOT COMPILE (same erased signature!)
+}
+
+public class Mammal {
+   public List&lt;CharSequence&gt; play() { … }
+   public CharSequence sleep() { … }
+}
+public class Monkey extends Mammal {
+   public ArrayList&lt;CharSequence&gt; play() { … } // OK: covariant class, SAME generic type
+}
+public class Goat extends Mammal {
+   public List&lt;String&gt; play() { … }            // DOES NOT COMPILE (generic type must match!)
+   public String sleep() { … }                 // OK
+}</code></pre>
+</div>
+
+<h3 id="generic-interfaces-methods-records">Generic Interfaces, Methods &amp; Records</h3>
+<ul>
+  <li><strong>Implementing <code>Shippable&lt;T&gt;</code> (3 ways):</strong> concrete type (<code>implements Shippable&lt;Robot&gt;</code>), generic class (<code>class X&lt;U&gt; implements Shippable&lt;U&gt;</code>), or raw type (<code>implements Shippable</code> with <code>Object</code>).</li>
+  <li><strong>Generic method:</strong> declare <code>&lt;T&gt;</code> immediately <strong>before the return type</strong> (<code>public static &lt;T&gt; T identity(T t)</code>). A method's <code>&lt;T&gt;</code> shadows any class-level <code>T</code>!</li>
+  <li><strong>Generic record:</strong> <code>public record CrateRecord&lt;T&gt;(T contents) { }</code>.</li>
+  <li><strong>Can't do with type parameter <code>T</code>:</strong> <code>new T()</code>, <code>new T[10]</code>, <code>instanceof List&lt;String&gt;</code>, primitives (<code>List&lt;int&gt;</code>), <code>static T</code> field, or <code>catch (T e)</code>.</li>
+</ul>
+
+<h3 id="bounded-wildcards">Bounded Wildcards — Table 9.15</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Type of bound</th><th>Syntax</th><th>Can add items?</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td>Unbounded wildcard</td><td><code>?</code></td><td>No (logically immutable)</td><td><code>List&lt;?&gt; a = new ArrayList&lt;String&gt;();</code></td></tr>
+    <tr><td>Upper-bounded wildcard</td><td><code>? extends type</code></td><td>No (logically immutable)</td><td><code>List&lt;? extends Exception&gt; a = new ArrayList&lt;RuntimeException&gt;();</code></td></tr>
+    <tr><td>Lower-bounded wildcard</td><td><code>? super type</code></td><td><strong>Yes</strong> (<code>type</code> or subtype)</td><td><code>List&lt;? super Exception&gt; a = new ArrayList&lt;Object&gt;();</code></td></tr>
+  </tbody>
+</table></div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">List&lt;Object&gt; objects = new ArrayList&lt;Integer&gt;(); // DOES NOT COMPILE (generics are invariant!)
+
+List&lt;? extends Bird&gt; birds = new ArrayList&lt;Bird&gt;();
+birds.add(new Sparrow()); // DOES NOT COMPILE
+birds.add(new Bird());    // DOES NOT COMPILE
+
+List&lt;? super IOException&gt; exceptions = new ArrayList&lt;Exception&gt;();
+exceptions.add(new Exception());           // DOES NOT COMPILE
+exceptions.add(new IOException());         // OK
+exceptions.add(new FileNotFoundException()); // OK (subtype of IOException fits every supertype list!)</code></pre>
+</div>
+
+<h3 id="putting-it-all-together">Putting It All Together (Exam Traps)</h3>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">class A {}
+class B extends A {}
+class C extends B {}
+
+List&lt;?&gt; list1 = new ArrayList&lt;A&gt;();                  // OK
+List&lt;? extends A&gt; list2 = new ArrayList&lt;A&gt;();        // OK
+List&lt;? super A&gt; list3 = new ArrayList&lt;A&gt;();          // OK
+List&lt;? extends B&gt; list4 = new ArrayList&lt;A&gt;();        // DOES NOT COMPILE
+List&lt;? super B&gt; list5 = new ArrayList&lt;A&gt;();          // OK
+List&lt;?&gt; list6 = new ArrayList&lt;? extends A&gt;();        // DOES NOT COMPILE
+
+&lt;T&gt; T first(List&lt;? extends T&gt; list) { return list.get(0); }                // OK
+&lt;T&gt; &lt;? extends T&gt; second(List&lt;? extends T&gt; list) { return list.get(0); }   // DOES NOT COMPILE
+&lt;B extends A&gt; B third(List&lt;B&gt; list) { return new B(); }                    // DOES NOT COMPILE
+void fourth(List&lt;? super B&gt; list) {}                                       // OK
+&lt;X&gt; void fifth(List&lt;X super B&gt; list) { }                                   // DOES NOT COMPILE</code></pre>
+</div>
+</section>
+
+<section class="note-card accent-amber" id="10-quick-interview-takeaways">
+<h2 class="sec-title"><span class="sec-dot" style="background:#f59e0b"></span>10. Quick Interview Takeaways</h2>
+<ul>
+  <li><strong>Pick the right structure:</strong> <code>ArrayList</code> (index lookup, duplicates), <code>HashSet</code> (unique, fast), <code>LinkedHashSet</code>/<code>LinkedHashMap</code> (insertion order), <code>TreeSet</code>/<code>TreeMap</code> (sorted, no <code>null</code> keys/elements), <code>ArrayDeque</code> (queue/stack).</li>
+  <li><strong><code>List</code> factories:</strong> <code>Arrays.asList</code> = fixed-size backed view (can <code>set</code>); <code>List.of</code> / <code>List.copyOf</code> = truly immutable.</li>
+  <li><strong><code>List&lt;Integer&gt;.remove()</code>:</strong> <code>remove(2)</code> removes <em>index</em> 2; <code>remove(Integer.valueOf(2))</code> removes <em>value</em> 2.</li>
+  <li><strong><code>Map.merge(k, v, fn)</code>:</strong> missing/null value inserts <code>v</code> without calling <code>fn</code>; returning <code>null</code> from <code>fn</code> removes the key!</li>
+  <li><strong><code>Comparable</code> vs <code>Comparator</code>:</strong> <code>java.lang.Comparable.compareTo(o)</code> (1 arg, natural order inside class) vs <code>java.util.Comparator.compare(a, b)</code> (2 args, lambda-friendly external order).</li>
+  <li><strong>Java 21 Sequenced Collections:</strong> Everything except <code>HashSet</code> and <code>HashMap</code>! Sorted sets/maps implement them but throw <code>UnsupportedOperationException</code> on positional inserts like <code>addFirst</code>/<code>addLast</code>.</li>
+  <li><strong>Generics (PECS):</strong> <em>Producer <code>extends</code>, Consumer <code>super</code></em> — <code>List&lt;? extends T&gt;</code> lets you read as <code>T</code> (no adds); <code>List&lt;? super T&gt;</code> lets you add <code>T</code> (or subtypes). Type erasure replaces type params with <code>Object</code> at runtime.</li>
+</ul>
+</section>
+
+<section class="note-card accent-sky" id="11-hands-on-coding-tasks-src-ch09">
+<h2 class="sec-title"><span class="sec-dot" style="background:#38bdf8"></span>11. Hands-on Coding Tasks (<code>src/ch09/</code>)</h2>
+<ol>
+  <li><a href="../src/ch09/Task1_CommonCollectionAPIs.java" class="inline-link"><code>Task1_CommonCollectionAPIs.java</code></a> — <code>add</code>, <code>remove</code>, <code>removeIf</code>, <code>forEach</code>, <code>Iterator</code>, <code>equals</code>.</li>
+  <li><a href="../src/ch09/Task2_ListAndFactoryMethods.java" class="inline-link"><code>Task2_ListAndFactoryMethods.java</code></a> — <code>Arrays.asList</code> vs <code>List.of</code> vs <code>List.copyOf</code>, <code>remove(int)</code> vs <code>remove(Object)</code>, <code>toArray</code>.</li>
+  <li><a href="../src/ch09/Task3_SetAndDeque.java" class="inline-link"><code>Task3_SetAndDeque.java</code></a> — <code>HashSet</code>/<code>LinkedHashSet</code>/<code>TreeSet</code>, FIFO <code>Queue</code>, LIFO <code>ArrayDeque</code> stack.</li>
+  <li><a href="../src/ch09/Task4_MapOperations.java" class="inline-link"><code>Task4_MapOperations.java</code></a> — <code>Map</code> implementations, <code>getOrDefault</code>, <code>putIfAbsent</code>, <code>replaceAll</code>, and <code>merge()</code>.</li>
+  <li><a href="../src/ch09/Task5_SortingAndSequenced.java" class="inline-link"><code>Task5_SortingAndSequenced.java</code></a> — <code>Comparable</code>, <code>Comparator</code> chaining, <code>binarySearch</code>, Java 21 sequenced collections, unmodifiable views.</li>
+  <li><a href="../src/ch09/Task6_GenericsAndWildcards.java" class="inline-link"><code>Task6_GenericsAndWildcards.java</code></a> — Generic class/record/interface/method and <code>?</code>, <code>? extends</code>, <code>? super</code> wildcards.</li>
+</ol>
+</section>
+
+      <div class="footer-nav">
+        <div><a class="nav-btn" href="ch08-lambdas-and-functional-interfaces.html">← Chapter 8: Lambdas &amp; Functional Interfaces</a></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="nav-btn" href="../quizzes/ch09-collections-and-generics-quiz.html">Take Chapter 9 Quiz</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Theme toggle (persisted)
+    const root = document.documentElement;
+    const toggleBtn = document.getElementById("themeToggle");
+    function applyTheme(theme) {
+      root.setAttribute("data-theme", theme);
+      toggleBtn.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+      try { localStorage.setItem("ocp-notes-theme", theme); } catch {}
+    }
+    try {
+      const saved = localStorage.getItem("ocp-notes-theme");
+      if (saved === "light" || saved === "dark") applyTheme(saved);
+    } catch {}
+    toggleBtn.addEventListener("click", () => {
+      applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    // Copy button
+    function copyCode(btn) {
+      const code = btn.closest(".code-wrap").querySelector("pre code").textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = old), 1200);
+      });
+    }
+
+    // Lightweight Java syntax highlighter (safe single-pass regex)
+    const JAVA_TOKEN_RE = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*|@\w+|"{3}[\s\S]*?"{3}|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:public|private|protected|static|final|void|return|if|else|for|while|new|class|interface|enum|record|sealed|non-sealed|permits|instanceof|switch|case|when|package|import|throws|throw|default|abstract|synchronized|native|strictfp|volatile|transient|extends|implements|super|this|boolean|byte|short|int|long|float|double|char|var|true|false|null)\b|\b(?:String|StringBuilder|StringBuffer|Object|CharSequence|Arrays|Math|BigInteger|BigDecimal|Integer|Long|Double|Float|Short|Character|Boolean|Number|Collection|Collections|List|ArrayList|LinkedList|Set|HashSet|LinkedHashSet|TreeSet|Queue|Deque|ArrayDeque|Map|HashMap|LinkedHashMap|TreeMap|Entry|Iterator|Comparable|Comparator|SequencedCollection|SequencedSet|SequencedMap|BiFunction|BiConsumer|Predicate|Consumer|UnaryOperator|IOException|FileNotFoundException|RuntimeException|IllegalArgumentException|IllegalStateException|UnsupportedOperationException|System)\b|\b\d+(?:[._]\d+)*[LlFfDd]?\b)/g;
+
+    function highlightJavaBlock(el) {
+      const src = el.textContent;
+      const highlighted = highlightText(src);
+      el.innerHTML = highlighted.replace(/(^|\n)([ \t]*<span class="tok-num">\d+<\/span>:\s*)/g, '$1<span class="tok-ln">$2</span>');
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function highlightText(text) {
+      let out = "";
+      let last = 0;
+      JAVA_TOKEN_RE.lastIndex = 0;
+      let m;
+      while ((m = JAVA_TOKEN_RE.exec(text)) !== null) {
+        out += escapeHtml(text.slice(last, m.index));
+        const tok = m[0];
+        let cls = "tok-kw";
+        if (tok.startsWith("//") || tok.startsWith("/*")) cls = "tok-cmt";
+        else if (tok.startsWith('"') || tok.startsWith("'")) cls = "tok-str";
+        else if (/^\d/.test(tok)) cls = "tok-num";
+        else if (/^[A-Z]/.test(tok)) cls = "tok-type";
+        out += `<span class="${cls}">${escapeHtml(tok)}</span>`;
+        last = m.index + tok.length;
+      }
+      out += escapeHtml(text.slice(last));
+      return out;
+    }
+
+    document.querySelectorAll("code.language-java").forEach(highlightJavaBlock);
+
+    // Scroll spy for sidebar TOC
+    const tocLinks = [...document.querySelectorAll(".toc-link")];
+    const sections = tocLinks
+      .map(a => document.querySelector(a.getAttribute("href")))
+      .filter(Boolean);
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          tocLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id));
+        }
+      });
+    }, { rootMargin: "-15% 0px -75% 0px" });
+    sections.forEach(sec => io.observe(sec));
+  </script>
+</body>
+</html>

@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 9 Quiz — Collections and Generics (Interview Focus)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #25334a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.15);
+      --bad: #ef4444;
+      --bad-soft: rgba(239, 68, 68, 0.15);
+      --border: #334155;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 24px 16px 64px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .stats {
+      position: sticky;
+      top: 10px;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .progress-wrap {
+      flex: 1 1 220px;
+      height: 8px;
+      background: #0b1220;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #ef4444, #8b5cf6);
+      transition: width 0.25s ease;
+    }
+
+    .score-text {
+      font-weight: 600;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--card-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fef3c7;
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .q-num {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .q-tag {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: rgba(148, 163, 184, 0.12);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .q-text {
+      margin: 0 0 12px;
+      font-size: 1.04rem;
+      font-weight: 500;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92em;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 2px 5px;
+      border-radius: 5px;
+      color: #fde68a;
+    }
+
+    .options {
+      display: grid;
+      gap: 8px;
+    }
+
+    .option {
+      width: 100%;
+      text-align: left;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .option:hover:not(:disabled) {
+      background: var(--card-hover);
+      border-color: var(--accent);
+    }
+
+    .option:disabled {
+      cursor: default;
+    }
+
+    .option.correct {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: #dcfce7;
+    }
+
+    .option.wrong {
+      background: var(--bad-soft);
+      border-color: var(--bad);
+      color: #fee2e2;
+    }
+
+    .explanation {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      border-left: 3px solid var(--accent);
+      background: rgba(15, 23, 42, 0.65);
+      color: #e2e8f0;
+    }
+
+    .explanation.show { display: block; }
+    .explanation.ok { border-left-color: var(--ok); }
+    .explanation.bad { border-left-color: var(--bad); }
+
+    .summary {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .summary.show { display: block; }
+    .summary h2 { margin: 0 0 8px; }
+    .summary p { margin: 0 0 14px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Chapter 9: Collections and Generics</h1>
+        <p class="subtitle">15 easy, interview-focused questions — List, Set, Deque, Map, Sorting, Sequenced Collections &amp; Generics</p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="shuffleBtn" type="button">Shuffle</button>
+        <button class="btn btn-primary" id="resetBtn" type="button">Retry Quiz</button>
+      </div>
+    </header>
+
+    <div class="stats">
+      <div class="score-text" id="scoreText">Score: 0 / 0 (0 / 15 answered)</div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    </div>
+
+    <main id="quiz"></main>
+
+    <section class="summary" id="summary">
+      <h2 id="summaryTitle"></h2>
+      <p id="summaryMsg"></p>
+      <button class="btn btn-primary" id="summaryRetryBtn" type="button">Try Again</button>
+    </section>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        tag: "Collections",
+        q: "Which of the four main Java Collections Framework types does <strong>NOT</strong> extend the <code>Collection</code> interface?",
+        options: [
+          "<code>List</code>",
+          "<code>Set</code>",
+          "<code>Deque</code>",
+          "<code>Map</code>"
+        ],
+        answer: 3,
+        explain: "<code>Map</code> stores key/value pairs, so it has its own API (<code>put</code>, <code>get</code>, <code>keySet</code>) instead of inheriting <code>Collection</code>."
+      },
+      {
+        tag: "Generics Syntax",
+        q: "Where is the <strong>diamond operator <code>&lt;&gt;</code></strong> allowed?",
+        options: [
+          "Only on the right side of an assignment when the type can be inferred from the left side.",
+          "Inside method parameter declarations like <code>void foo(List&lt;&gt; data)</code>.",
+          "On the left side of a variable declaration like <code>List&lt;&gt; list = new ArrayList&lt;String&gt;();</code>.",
+          "Only on <code>Map</code> classes."
+        ],
+        answer: 0,
+        explain: "<code>List&lt;Integer&gt; list = new ArrayList&lt;&gt;();</code> is valid. Using <code>var map = new HashMap&lt;&gt;();</code> also compiles, inferring <code>HashMap&lt;Object, Object&gt;</code>."
+      },
+      {
+        tag: "Equality",
+        q: "What is the result of comparing two collections with <code>equals()</code>: <code>List.of(1, 2).equals(List.of(2, 1))</code> and <code>Set.of(1, 2).equals(Set.of(2, 1))</code>?",
+        options: [
+          "<code>true</code> and <code>true</code>",
+          "<code>false</code> and <code>true</code>",
+          "<code>true</code> and <code>false</code>",
+          "<code>false</code> and <code>false</code>"
+        ],
+        answer: 1,
+        explain: "A <code>List</code> cares about element order (<code>false</code>); a <code>Set</code> ignores order (<code>true</code>)."
+      },
+      {
+        tag: "List Factories",
+        q: "Which <code>List</code> factory method allows you to <strong>replace</strong> elements via <code>set()</code> (updating the backing array), but throws an exception on <code>add()</code> or <code>remove()</code>?",
+        options: [
+          "<code>List.of(...)</code>",
+          "<code>List.copyOf(...)</code>",
+          "<code>Arrays.asList(...)</code>",
+          "<code>new ArrayList&lt;&gt;()</code>"
+        ],
+        answer: 2,
+        explain: "<code>Arrays.asList()</code> returns a fixed-size list backed by the array. <code>List.of()</code> and <code>List.copyOf()</code> are completely immutable."
+      },
+      {
+        tag: "List Trap",
+        q: "Given <code>var list = new LinkedList&lt;Integer&gt;(List.of(3, 2, 1));</code>, what does <code>list.remove(2);</code> remove?",
+        options: [
+          "The value <code>2</code> (leaving <code>[3, 1]</code>).",
+          "The element at <strong>index 2</strong> (value <code>1</code>, leaving <code>[3, 2]</code>).",
+          "Both <code>2</code> and <code>1</code>.",
+          "It does not compile."
+        ],
+        answer: 1,
+        explain: "Passing a primitive <code>int</code> calls <code>List.remove(int index)</code>. To remove the value <code>2</code>, pass <code>Integer.valueOf(2)</code>."
+      },
+      {
+        tag: "Set",
+        q: "Which <code>Set</code> implementation keeps its elements in <strong>insertion order</strong>?",
+        options: [
+          "<code>HashSet</code>",
+          "<code>LinkedHashSet</code>",
+          "<code>TreeSet</code>",
+          "None — sets never preserve order."
+        ],
+        answer: 1,
+        explain: "<code>HashSet</code> has arbitrary order, <code>LinkedHashSet</code> preserves insertion order, and <code>TreeSet</code> sorts elements."
+      },
+      {
+        tag: "Deque",
+        q: "When using <code>ArrayDeque</code> as a <strong>LIFO stack</strong>, which methods push onto and pop from the top?",
+        options: [
+          "<code>push()</code> and <code>pop()</code>",
+          "<code>put()</code> and <code>get()</code>",
+          "<code>add()</code> and <code>removeLast()</code>",
+          "<code>offer()</code> and <code>pollLast()</code>"
+        ],
+        answer: 0,
+        explain: "<code>push()</code>, <code>pop()</code>, and <code>peek()</code> all operate on the front/top of the <code>Deque</code>."
+      },
+      {
+        tag: "Map",
+        q: "Which method is used to check if a key exists inside a <code>Map</code>?",
+        options: [
+          "<code>map.contains(key)</code>",
+          "<code>map.containsKey(key)</code>",
+          "<code>map.hasKey(key)</code>",
+          "<code>map.exists(key)</code>"
+        ],
+        answer: 1,
+        explain: "<code>contains()</code> exists on <code>Collection</code>, NOT <code>Map</code>. Use <code>containsKey()</code> or <code>containsValue()</code>."
+      },
+      {
+        tag: "Map.merge",
+        q: "In <code>map.merge(key, newVal, mapper)</code>, what happens when the key already has a non-null value and <code>mapper</code> returns <strong><code>null</code></strong>?",
+        options: [
+          "The key stays in the map with value <code>null</code>.",
+          "The key is <strong>removed</strong> from the map.",
+          "A <code>NullPointerException</code> is thrown.",
+          "The original value is kept unchanged."
+        ],
+        answer: 1,
+        explain: "Returning <code>null</code> from the <code>merge()</code> mapping function deletes the entry from the map. (If the existing value was missing or <code>null</code>, the mapper isn't even called!)"
+      },
+      {
+        tag: "Sorting",
+        q: "What is the main difference between <code>Comparable</code> and <code>Comparator</code>?",
+        options: [
+          "<code>Comparable</code> is in <code>java.util</code> with <code>compare(a, b)</code>; <code>Comparator</code> is in <code>java.lang</code> with <code>compareTo(o)</code>.",
+          "<code>Comparable</code> defines natural order inside the class via <code>compareTo(o)</code>; <code>Comparator</code> defines external order via <code>compare(a, b)</code>.",
+          "Only <code>Comparable</code> can be used with <code>Collections.sort()</code>.",
+          "<code>Comparator</code> cannot be written as a lambda."
+        ],
+        answer: 1,
+        explain: "A class implements <code>Comparable</code> for one natural ordering; <code>Comparator</code> is a functional interface you can define anywhere (often as a lambda or with <code>Comparator.comparing()</code>)."
+      },
+      {
+        tag: "TreeSet",
+        q: "What happens if you add an object that does <strong>not</strong> implement <code>Comparable</code> to a <code>new TreeSet&lt;&gt;()</code> (with no <code>Comparator</code>)?",
+        options: [
+          "It sorts by memory address.",
+          "It fails to compile.",
+          "It throws a <code>ClassCastException</code> at runtime when added.",
+          "It quietly stores it unsorted."
+        ],
+        answer: 2,
+        explain: "<code>TreeSet</code> requires either <code>Comparable</code> elements or a <code>Comparator</code> passed to its constructor; otherwise <code>add()</code> throws <code>ClassCastException</code>."
+      },
+      {
+        tag: "Sequenced Collections",
+        q: "Which two collection classes are <strong>NOT</strong> Java 21 sequenced collections (no defined encounter order)?",
+        options: [
+          "<code>ArrayList</code> and <code>LinkedList</code>",
+          "<code>LinkedHashSet</code> and <code>TreeSet</code>",
+          "<code>HashSet</code> and <code>HashMap</code>",
+          "<code>LinkedHashMap</code> and <code>TreeMap</code>"
+        ],
+        answer: 2,
+        explain: "<code>HashSet</code> and <code>HashMap</code> are hash-based and unordered, so they do not implement <code>SequencedCollection</code> / <code>SequencedSet</code> / <code>SequencedMap</code>."
+      },
+      {
+        tag: "Views",
+        q: "What happens if you wrap a mutable <code>ArrayList</code> with <code>Collections.unmodifiableList(list)</code> and then add an element to the <strong>original</strong> <code>list</code>?",
+        options: [
+          "The original <code>list.add()</code> throws <code>UnsupportedOperationException</code>.",
+          "The unmodifiable view reflects the new element because it is a live view.",
+          "The unmodifiable view stays frozen forever.",
+          "It fails to compile."
+        ],
+        answer: 1,
+        explain: "<code>Collections.unmodifiable*</code> prevents changes <em>through the view</em>, not changes made directly to the underlying collection. (For a true snapshot copy, use <code>List.copyOf()</code>.)"
+      },
+      {
+        tag: "Generics",
+        q: "What is <strong>type erasure</strong> in Java?",
+        options: [
+          "The JVM deletes unused classes at runtime.",
+          "The compiler removes generic type syntax after checking types, replacing type parameters with <code>Object</code> and adding casts.",
+          "Arrays automatically convert primitives to wrappers.",
+          "Overloading methods using only different generic types like <code>List&lt;String&gt;</code> and <code>List&lt;Integer&gt;</code>."
+        ],
+        answer: 1,
+        explain: "Because of type erasure, there is only one <code>.class</code> file per generic class, and you can't overload two methods whose parameters erase to the same raw type (<code>List</code>)."
+      },
+      {
+        tag: "Wildcards",
+        q: "Which wildcard parameter allows a method to safely <strong>add</strong> a <code>String</code> into both a <code>List&lt;String&gt;</code> and a <code>List&lt;Object&gt;</code>?",
+        options: [
+          "<code>List&lt;?&gt;</code>",
+          "<code>List&lt;? extends String&gt;</code>",
+          "<code>List&lt;? super String&gt;</code>",
+          "<code>List&lt;Object&gt;</code>"
+        ],
+        answer: 2,
+        explain: "Lower-bounded wildcards (<code>? super String</code>) accept <code>List&lt;String&gt;</code> or any supertype list like <code>List&lt;Object&gt;</code>, and allow adding <code>String</code> safely. (<code>?</code> and <code>? extends</code> disallow adds.)"
+      }
+    ];
+
+    let order = QUESTIONS.map((_, i) => i);
+    let answered = 0;
+    let score = 0;
+
+    const quizEl = document.getElementById("quiz");
+    const scoreTextEl = document.getElementById("scoreText");
+    const progressBarEl = document.getElementById("progressBar");
+    const summaryEl = document.getElementById("summary");
+    const summaryTitleEl = document.getElementById("summaryTitle");
+    const summaryMsgEl = document.getElementById("summaryMsg");
+
+    function updateStats() {
+      scoreTextEl.textContent = `Score: ${score} / ${answered} (${answered} / ${QUESTIONS.length} answered)`;
+      progressBarEl.style.width = `${(answered / QUESTIONS.length) * 100}%`;
+
+      if (answered === QUESTIONS.length) {
+        const pct = Math.round((score / QUESTIONS.length) * 100);
+        summaryTitleEl.textContent = `Finished! You scored ${score} / ${QUESTIONS.length} (${pct}%)`;
+        summaryMsgEl.textContent =
+          pct >= 85
+            ? "Rock solid command of Collections, Sequenced APIs, Sorting & Generics!"
+            : pct >= 60
+              ? "Nice work! Check the explanations above and retry to lock in the rest."
+              : "Review the colorful Chapter 9 HTML notes, then give it another go.";
+        summaryEl.classList.add("show");
+      } else {
+        summaryEl.classList.remove("show");
+      }
+    }
+
+    function renderQuiz() {
+      answered = 0;
+      score = 0;
+      quizEl.innerHTML = "";
+      updateStats();
+
+      order.forEach((qIndex, displayIdx) => {
+        const item = QUESTIONS[qIndex];
+        const card = document.createElement("article");
+        card.className = "question-card";
+
+        card.innerHTML = `
+          <div class="q-header">
+            <span class="q-num">Question ${displayIdx + 1} of ${QUESTIONS.length}</span>
+            <span class="q-tag">${item.tag}</span>
+          </div>
+          <p class="q-text">${item.q}</p>
+          <div class="options"></div>
+          <div class="explanation"></div>
+        `;
+
+        const optionsWrap = card.querySelector(".options");
+        const expEl = card.querySelector(".explanation");
+
+        item.options.forEach((optHtml, optIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option";
+          btn.innerHTML = optHtml;
+          btn.addEventListener("click", () => {
+            if (optionsWrap.dataset.locked === "true") return;
+            optionsWrap.dataset.locked = "true";
+            answered++;
+
+            const allBtns = optionsWrap.querySelectorAll(".option");
+            allBtns.forEach((b, idx) => {
+              b.disabled = true;
+              if (idx === item.answer) b.classList.add("correct");
+            });
+
+            if (optIdx === item.answer) {
+              score++;
+              expEl.className = "explanation show ok";
+              expEl.innerHTML = `<strong>Correct!</strong> ${item.explain}`;
+            } else {
+              btn.classList.add("wrong");
+              expEl.className = "explanation show bad";
+              expEl.innerHTML = `<strong>Not quite.</strong> ${item.explain}`;
+            }
+
+            updateStats();
+          });
+          optionsWrap.appendChild(btn);
+        });
+
+        quizEl.appendChild(card);
+      });
+    }
+
+    function shuffleQuestions() {
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("shuffleBtn").addEventListener("click", shuffleQuestions);
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      order = QUESTIONS.map((_, i) => i);
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.getElementById("summaryRetryBtn").addEventListener("click", () => {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuiz();
+  </script>
+</body>
+</html>
