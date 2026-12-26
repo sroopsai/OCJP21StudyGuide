@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 8 Quiz — Lambdas and Functional Interfaces (Interview Focus)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #25334a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.15);
+      --bad: #ef4444;
+      --bad-soft: rgba(239, 68, 68, 0.15);
+      --border: #334155;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 24px 16px 64px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .stats {
+      position: sticky;
+      top: 10px;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .progress-wrap {
+      flex: 1 1 220px;
+      height: 8px;
+      background: #0b1220;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0ea5e9, #6366f1, #10b981);
+      transition: width 0.25s ease;
+    }
+
+    .score-text {
+      font-weight: 600;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--card-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .q-num {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .q-tag {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: rgba(148, 163, 184, 0.12);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .q-text {
+      margin: 0 0 12px;
+      font-size: 1.04rem;
+      font-weight: 500;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92em;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 2px 5px;
+      border-radius: 5px;
+      color: #bae6fd;
+    }
+
+    .options {
+      display: grid;
+      gap: 8px;
+    }
+
+    .option {
+      width: 100%;
+      text-align: left;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .option:hover:not(:disabled) {
+      background: var(--card-hover);
+      border-color: var(--accent);
+    }
+
+    .option:disabled {
+      cursor: default;
+    }
+
+    .option.correct {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: #dcfce7;
+    }
+
+    .option.wrong {
+      background: var(--bad-soft);
+      border-color: var(--bad);
+      color: #fee2e2;
+    }
+
+    .explanation {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      border-left: 3px solid var(--accent);
+      background: rgba(15, 23, 42, 0.65);
+      color: #e2e8f0;
+    }
+
+    .explanation.show { display: block; }
+    .explanation.ok { border-left-color: var(--ok); }
+    .explanation.bad { border-left-color: var(--bad); }
+
+    .summary {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .summary.show { display: block; }
+    .summary h2 { margin: 0 0 8px; }
+    .summary p { margin: 0 0 14px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Chapter 8: Lambdas and Functional Interfaces</h1>
+        <p class="subtitle">15 easy, interview-focused questions — Lambdas, SAM Rule, Method References, Built-in &amp; Primitive Interfaces &amp; Variable Capture</p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="shuffleBtn" type="button">Shuffle</button>
+        <button class="btn btn-primary" id="resetBtn" type="button">Retry Quiz</button>
+      </div>
+    </header>
+
+    <div class="stats">
+      <div class="score-text" id="scoreText">Score: 0 / 0 (0 / 15 answered)</div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    </div>
+
+    <main id="quiz"></main>
+
+    <section class="summary" id="summary">
+      <h2 id="summaryTitle"></h2>
+      <p id="summaryMsg"></p>
+      <button class="btn btn-primary" id="summaryRetryBtn" type="button">Try Again</button>
+    </section>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        tag: "Lambdas",
+        q: "What does <strong>deferred execution</strong> mean for a Java lambda expression?",
+        options: [
+          "The code is passed around now, but executed later when the functional interface method is called.",
+          "The code runs on a separate CPU thread automatically.",
+          "The compiler skips checking the lambda for syntax errors.",
+          "The lambda runs only once when the class loads."
+        ],
+        answer: 0,
+        explain: "Passing <code>a -&gt; a.canHop()</code> into <code>print()</code> doesn't run it immediately—it runs later inside <code>print()</code> when <code>checker.test(animal)</code> is invoked."
+      },
+      {
+        tag: "Lambda Syntax",
+        q: "When can you <strong>omit the parentheses</strong> around a lambda's parameter list?",
+        options: [
+          "Whenever there are zero parameters.",
+          "Only when there is exactly one parameter and its type is NOT explicitly declared.",
+          "Whenever all parameters use <code>var</code>.",
+          "Always, regardless of parameter count."
+        ],
+        answer: 1,
+        explain: "<code>a -&gt; a.canHop()</code> is valid, while <code>() -&gt; true</code>, <code>(a, b) -&gt; ...</code>, and <code>(String a) -&gt; ...</code> all require parentheses."
+      },
+      {
+        tag: "Lambda Syntax",
+        q: "Why does <code>var x = (Animal a) -&gt; a.canHop();</code> fail to compile?",
+        options: [
+          "Lambdas can't use records as parameters.",
+          "Neither <code>var</code> nor the lambda provides enough context to infer the target functional interface type.",
+          "The lambda is missing braces and a semicolon.",
+          "<code>var</code> only works for primitives."
+        ],
+        answer: 1,
+        explain: "Both <code>var</code> and lambdas rely on surrounding type context—assigning a lambda directly to <code>var</code> leaves Java with no target functional interface."
+      },
+      {
+        tag: "Functional Interface",
+        q: "What is the <strong>SAM rule</strong> that defines a functional interface?",
+        options: [
+          "Static Abstract Method — it must declare one static method.",
+          "Single Abstract Method — it must have exactly one abstract method.",
+          "Sealed Abstract Module — it must be declared <code>sealed</code>.",
+          "Simple Access Modifier — all methods must be <code>public</code>."
+        ],
+        answer: 1,
+        explain: "A functional interface has exactly one abstract method (not counting public methods inherited from <code>java.lang.Object</code>)."
+      },
+      {
+        tag: "Functional Interface",
+        q: "Is the <code>@FunctionalInterface</code> annotation <strong>required</strong> to use an interface with a lambda?",
+        options: [
+          "Yes, otherwise the compiler refuses any lambda.",
+          "No, it is optional—it simply asks the compiler to verify the SAM rule.",
+          "Yes, but only for interfaces in <code>java.util.function</code>.",
+          "No, it only changes runtime performance."
+        ],
+        answer: 1,
+        explain: "Any interface with exactly one abstract method is a functional interface; <code>@FunctionalInterface</code> is a compile-time safety check for intent."
+      },
+      {
+        tag: "Functional Interface",
+        q: "Can a valid functional interface also contain <code>default</code>, <code>static</code>, and <code>private</code> methods?",
+        options: [
+          "No, it can only contain one method total.",
+          "Yes, as long as it still has exactly one abstract method.",
+          "Only <code>default</code> methods are allowed.",
+          "Only <code>static</code> methods are allowed."
+        ],
+        answer: 1,
+        explain: "Only abstract methods count toward SAM—<code>default</code>, <code>static</code>, <code>private</code>, and <code>private static</code> methods have bodies and do not break functional interfaces."
+      },
+      {
+        tag: "Functional Interface",
+        q: "Which abstract method does <strong>NOT</strong> count toward the SAM count of a functional interface?",
+        options: [
+          "<code>boolean equals(MyType o);</code>",
+          "<code>boolean equals(Object o);</code>",
+          "<code>void reset();</code>",
+          "<code>int hashCode(String key);</code>"
+        ],
+        answer: 1,
+        explain: "Public methods matching <code>java.lang.Object</code> signatures (<code>toString()</code>, <code>equals(Object)</code>, <code>hashCode()</code>) don't count because every class already inherits them from <code>Object</code>."
+      },
+      {
+        tag: "Method References",
+        q: "Which lambda is equivalent to the method reference <code>String::isEmpty</code>?",
+        options: [
+          "<code>() -&gt; String.isEmpty()</code>",
+          "<code>s -&gt; s.isEmpty()</code>",
+          "<code>() -&gt; new String()</code>",
+          "<code>(a, b) -&gt; a.equals(b)</code>"
+        ],
+        answer: 1,
+        explain: "<code>String::isEmpty</code> is an instance method reference on a parameter determined at runtime—Java invokes <code>isEmpty()</code> on the first supplied argument."
+      },
+      {
+        tag: "Built-in Interfaces",
+        q: "Which built-in functional interface takes <strong>no parameters</strong> and returns a value using <code>get()</code>?",
+        options: [
+          "<code>Consumer&lt;T&gt;</code>",
+          "<code>Predicate&lt;T&gt;</code>",
+          "<code>Supplier&lt;T&gt;</code>",
+          "<code>Function&lt;T, R&gt;</code>"
+        ],
+        answer: 2,
+        explain: "<code>Supplier&lt;T&gt;</code> supplies/generates values (e.g., <code>LocalDate::now</code> or <code>ArrayList::new</code>) via <code>T get()</code>."
+      },
+      {
+        tag: "Built-in Interfaces",
+        q: "Which functional interface is ideal for printing or saving a value with <strong>no return value</strong>?",
+        options: [
+          "<code>Consumer&lt;T&gt;</code> (<code>void accept(T)</code>)",
+          "<code>Supplier&lt;T&gt;</code> (<code>T get()</code>)",
+          "<code>Predicate&lt;T&gt;</code> (<code>boolean test(T)</code>)",
+          "<code>UnaryOperator&lt;T&gt;</code> (<code>T apply(T)</code>)"
+        ],
+        answer: 0,
+        explain: "<code>Consumer&lt;T&gt;</code> consumes one input and returns <code>void</code> (e.g., <code>System.out::println</code>). Use <code>BiConsumer&lt;T, U&gt;</code> for two inputs like <code>map::put</code>."
+      },
+      {
+        tag: "Built-in Interfaces",
+        q: "What is the key difference between <code>Predicate&lt;String&gt;</code> and <code>Function&lt;String, Boolean&gt;</code>?",
+        options: [
+          "<code>Predicate</code> returns a primitive <code>boolean</code> via <code>test()</code>; <code>Function</code> returns a boxed <code>Boolean</code> via <code>apply()</code>.",
+          "<code>Predicate</code> takes two arguments; <code>Function</code> takes one.",
+          "There is no difference.",
+          "<code>Function</code> cannot return <code>Boolean</code>."
+        ],
+        answer: 0,
+        explain: "Use <code>Predicate&lt;T&gt;</code> for filtering/matching conditions returning primitive <code>boolean</code>—it's clearer and avoids boxing."
+      },
+      {
+        tag: "Built-in Interfaces",
+        q: "When is <code>BinaryOperator&lt;String&gt;</code> preferred over <code>BiFunction&lt;String, String, String&gt;</code>?",
+        options: [
+          "When all two inputs and the return value have the exact same type.",
+          "When the return type is <code>void</code>.",
+          "When you need three parameters.",
+          "When the inputs have different types."
+        ],
+        answer: 0,
+        explain: "<code>BinaryOperator&lt;T&gt;</code> extends <code>BiFunction&lt;T, T, T&gt;</code>, making code shorter when input and output types all match."
+      },
+      {
+        tag: "Convenience Methods",
+        q: "Given <code>before = x -&gt; x + 1</code> and <code>after = x -&gt; x * 2</code>, what does <code>after.compose(before).apply(3)</code> return?",
+        options: [
+          "<code>7</code>",
+          "<code>8</code>",
+          "<code>6</code>",
+          "<code>4</code>"
+        ],
+        answer: 1,
+        explain: "<code>compose()</code> runs its argument <strong>first</strong>: <code>before(3) = 4</code>, then <code>after(4) = 8</code>. (By contrast, <code>after.andThen(before).apply(3)</code> gives <code>7</code>.)"
+      },
+      {
+        tag: "Primitive Interfaces",
+        q: "Why does Java provide primitive functional interfaces like <code>IntPredicate</code> and <code>BooleanSupplier</code>?",
+        options: [
+          "To avoid autoboxing/unboxing overhead between primitives and wrapper objects.",
+          "Because generics work faster than primitives.",
+          "Because lambdas cannot return <code>boolean</code>.",
+          "Only to replace constructors."
+        ],
+        answer: 0,
+        explain: "Primitive interfaces (mostly for <code>int</code>, <code>long</code>, <code>double</code>, plus <code>BooleanSupplier</code>) keep performance high—especially in stream pipelines."
+      },
+      {
+        tag: "Variable Capture",
+        q: "Which rule applies when a lambda inside a method reads a surrounding <strong>local variable</strong> or <strong>method parameter</strong>?",
+        options: [
+          "It must be <code>static</code>.",
+          "It must be <code>final</code> or <strong>effectively final</strong> (never reassigned).",
+          "It can be freely reassigned anywhere in the method.",
+          "Lambdas can never read local variables."
+        ],
+        answer: 1,
+        explain: "Instance and <code>static</code> fields can always be read/mutated inside lambdas, but captured local variables and method parameters must be <code>final</code> or effectively final."
+      }
+    ];
+
+    let order = QUESTIONS.map((_, i) => i);
+    let answered = 0;
+    let score = 0;
+
+    const quizEl = document.getElementById("quiz");
+    const scoreTextEl = document.getElementById("scoreText");
+    const progressBarEl = document.getElementById("progressBar");
+    const summaryEl = document.getElementById("summary");
+    const summaryTitleEl = document.getElementById("summaryTitle");
+    const summaryMsgEl = document.getElementById("summaryMsg");
+
+    function updateStats() {
+      scoreTextEl.textContent = `Score: ${score} / ${answered} (${answered} / ${QUESTIONS.length} answered)`;
+      progressBarEl.style.width = `${(answered / QUESTIONS.length) * 100}%`;
+
+      if (answered === QUESTIONS.length) {
+        const pct = Math.round((score / QUESTIONS.length) * 100);
+        summaryTitleEl.textContent = `Finished! You scored ${score} / ${QUESTIONS.length} (${pct}%)`;
+        summaryMsgEl.textContent =
+          pct >= 85
+            ? "Awesome mastery of lambdas, SAM rules, method references & functional interfaces!"
+            : pct >= 60
+              ? "Good progress! Review the explanations above and retry to lock in the rest."
+              : "Skim the colorful Chapter 8 HTML notes, then give it another try.";
+        summaryEl.classList.add("show");
+      } else {
+        summaryEl.classList.remove("show");
+      }
+    }
+
+    function renderQuiz() {
+      answered = 0;
+      score = 0;
+      quizEl.innerHTML = "";
+      updateStats();
+
+      order.forEach((qIndex, displayIdx) => {
+        const item = QUESTIONS[qIndex];
+        const card = document.createElement("article");
+        card.className = "question-card";
+
+        card.innerHTML = `
+          <div class="q-header">
+            <span class="q-num">Question ${displayIdx + 1} of ${QUESTIONS.length}</span>
+            <span class="q-tag">${item.tag}</span>
+          </div>
+          <p class="q-text">${item.q}</p>
+          <div class="options"></div>
+          <div class="explanation"></div>
+        `;
+
+        const optionsWrap = card.querySelector(".options");
+        const expEl = card.querySelector(".explanation");
+
+        item.options.forEach((optHtml, optIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option";
+          btn.innerHTML = optHtml;
+          btn.addEventListener("click", () => {
+            if (optionsWrap.dataset.locked === "true") return;
+            optionsWrap.dataset.locked = "true";
+            answered++;
+
+            const allBtns = optionsWrap.querySelectorAll(".option");
+            allBtns.forEach((b, idx) => {
+              b.disabled = true;
+              if (idx === item.answer) b.classList.add("correct");
+            });
+
+            if (optIdx === item.answer) {
+              score++;
+              expEl.className = "explanation show ok";
+              expEl.innerHTML = `<strong>Correct!</strong> ${item.explain}`;
+            } else {
+              btn.classList.add("wrong");
+              expEl.className = "explanation show bad";
+              expEl.innerHTML = `<strong>Not quite.</strong> ${item.explain}`;
+            }
+
+            updateStats();
+          });
+          optionsWrap.appendChild(btn);
+        });
+
+        quizEl.appendChild(card);
+      });
+    }
+
+    function shuffleQuestions() {
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("shuffleBtn").addEventListener("click", shuffleQuestions);
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      order = QUESTIONS.map((_, i) => i);
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.getElementById("summaryRetryBtn").addEventListener("click", () => {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuiz();
+  </script>
+</body>
+</html>

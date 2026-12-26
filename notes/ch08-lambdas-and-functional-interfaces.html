@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 8: Lambdas and Functional Interfaces — OCP Java 21 Notes</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-elev: #121a30;
+      --card: #161f38;
+      --code-bg: #0d1326;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --border: #263354;
+      --link: #38bdf8;
+      --inline-code-bg: rgba(56, 189, 248, 0.14);
+      --inline-code-fg: #7dd3fc;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+      /* Syntax highlighting (dark) */
+      --tok-kw: #c084fc;
+      --tok-type: #38bdf8;
+      --tok-str: #34d399;
+      --tok-num: #fbbf24;
+      --tok-cmt: #64748b;
+      --tok-ln: #475569;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --code-bg: #0f172a;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --link: #0284c7;
+      --inline-code-bg: #e0f2fe;
+      --inline-code-fg: #0369a1;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 450px at 10% -5%, rgba(99, 102, 241, 0.16), transparent 60%),
+        radial-gradient(700px 400px at 90% 5%, rgba(6, 182, 212, 0.14), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.62;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 52%, #10b981 100%);
+      color: #fff;
+      padding: 40px 24px 36px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+    }
+
+    .hero-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(1.9rem, 4vw, 2.7rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      max-width: 680px;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 1.02rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: #fff;
+      background: rgba(15, 23, 42, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .hero-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(15, 23, 42, 0.48);
+    }
+
+    .hero-btn-solid {
+      background: #fff;
+      color: #0f172a;
+      border-color: #fff;
+    }
+
+    .hero-btn-solid:hover {
+      background: #f1f5f9;
+    }
+
+    .layout {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 26px 20px 64px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 18px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 14px;
+      max-height: calc(100vh - 36px);
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 10px 8px;
+    }
+
+    .toc-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.87rem;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .toc-link:hover,
+    .toc-link.active {
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .toc-h2 {
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .toc-h3 {
+      padding-left: 22px;
+      font-size: 0.82rem;
+    }
+
+    .toc-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .content {
+      min-width: 0;
+      display: grid;
+      gap: 20px;
+    }
+
+    .note-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid #38bdf8;
+    }
+
+    .accent-cyan { border-top-color: #06b6d4; }
+    .accent-violet { border-top-color: #8b5cf6; }
+    .accent-emerald { border-top-color: #10b981; }
+    .accent-amber { border-top-color: #f59e0b; }
+    .accent-rose { border-top-color: #f43f5e; }
+    .accent-sky { border-top-color: #38bdf8; }
+
+    .sec-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 14px;
+      font-size: 1.45rem;
+      letter-spacing: -0.015em;
+      scroll-margin-top: 20px;
+    }
+
+    .sec-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 1.15rem;
+      color: var(--text);
+      padding-bottom: 5px;
+      border-bottom: 1px dashed var(--border);
+      scroll-margin-top: 20px;
+    }
+
+    h4 {
+      margin: 18px 0 8px;
+      font-size: 1rem;
+      color: var(--link);
+    }
+
+    p { margin: 10px 0; }
+    ul, ol { margin: 10px 0; padding-left: 22px; }
+    li { margin: 4px 0; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--inline-code-bg);
+      color: var(--inline-code-fg);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .inline-link {
+      color: var(--link);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px dotted var(--link);
+    }
+
+    .inline-link:hover { opacity: 0.85; }
+
+    .code-wrap {
+      margin: 12px 0 16px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--code-bg);
+      border: 1px solid #263354;
+    }
+
+    .code-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      background: rgba(30, 41, 59, 0.85);
+      border-bottom: 1px solid #263354;
+      gap: 8px;
+    }
+
+    .code-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .code-lang {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+    }
+
+    .code-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-err {
+      background: rgba(244, 63, 94, 0.22);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.5);
+    }
+
+    .badge-warn {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+    }
+
+    .copy-btn {
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.52;
+      color: #e2e8f0;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      border-radius: 0;
+      font-size: inherit;
+    }
+
+    .tok-kw { color: var(--tok-kw); font-weight: 600; }
+    .tok-type { color: var(--tok-type); }
+    .tok-str { color: var(--tok-str); }
+    .tok-num { color: var(--tok-num); }
+    .tok-cmt { color: var(--tok-cmt); font-style: italic; }
+    .tok-ln { color: var(--tok-ln); user-select: none; }
+    .tok-ln .tok-num { color: var(--tok-ln); }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 10px 14px;
+      background: linear-gradient(90deg, rgba(99, 102, 241, 0.25), rgba(6, 182, 212, 0.22));
+      color: var(--text);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: rgba(148, 163, 184, 0.05);
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    .callout {
+      display: flex;
+      gap: 12px;
+      margin: 14px 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border-left: 4px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.09);
+    }
+
+    .callout-real {
+      border-left-color: #a855f7;
+      background: rgba(168, 85, 247, 0.1);
+    }
+
+    .callout-warn {
+      border-left-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .callout-tip {
+      border-left-color: #10b981;
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .callout-icon {
+      font-size: 1.25rem;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+
+    .callout-body p:first-child { margin-top: 0; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body ul { margin: 6px 0 0; }
+
+    .footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--link);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+        max-height: none;
+      }
+      .note-card {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <span class="hero-pill">OCP Java SE 21 &bull; Chapter 8</span>
+        <h1>Lambdas and Functional Interfaces</h1>
+        <p>Lambda Syntax, SAM Rule &amp; Object Methods, Method References, Built-in &amp; Primitive Functional Interfaces, Convenience Methods &amp; Variable Capture</p>
+      </div>
+      <div class="hero-actions">
+        <a class="hero-btn hero-btn-solid" href="../quizzes/ch08-lambdas-and-functional-interfaces-quiz.html">Take 15-Q Quiz</a>
+        <a class="hero-btn" href="https://github.com/sroopsai/OCJP21StudyGuide/tree/main/src/ch08" target="_blank" rel="noopener">Coding Tasks</a>
+        <button class="hero-btn" id="themeToggle" type="button">Light Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-title">On This Page</div>
+      <a class="toc-link toc-h2" href="#1-writing-simple-lambdas"><span class="toc-dot" style="background:#06b6d4"></span>1. Writing Simple Lambdas</a>
+      <a class="toc-link toc-h3" href="#looking-at-a-lambda-example">Looking at a Lambda Example</a>
+      <a class="toc-link toc-h3" href="#learning-lambda-syntax">Learning Lambda Syntax</a>
+      <a class="toc-link toc-h3" href="#assigning-lambdas-to-var">Assigning Lambdas to var</a>
+      <a class="toc-link toc-h2" href="#2-coding-functional-interfaces"><span class="toc-dot" style="background:#8b5cf6"></span>2. Coding Functional Interfaces</a>
+      <a class="toc-link toc-h3" href="#defining-a-functional-interface">Defining a Functional Interface</a>
+      <a class="toc-link toc-h3" href="#adding-object-methods">Adding Object Methods</a>
+      <a class="toc-link toc-h2" href="#3-using-method-references"><span class="toc-dot" style="background:#10b981"></span>3. Using Method References</a>
+      <a class="toc-link toc-h3" href="#calling-static-methods">Calling static Methods</a>
+      <a class="toc-link toc-h3" href="#instance-methods-on-a-particular-object">Instance Methods on an Object</a>
+      <a class="toc-link toc-h3" href="#instance-methods-on-a-parameter">Instance Methods on a Parameter</a>
+      <a class="toc-link toc-h3" href="#calling-constructors">Calling Constructors</a>
+      <a class="toc-link toc-h3" href="#reviewing-method-references">Reviewing Method References</a>
+      <a class="toc-link toc-h2" href="#4-working-with-built-in-functional-interfaces"><span class="toc-dot" style="background:#f59e0b"></span>4. Built-in Functional Interfaces</a>
+      <a class="toc-link toc-h3" href="#implementing-supplier">Supplier</a>
+      <a class="toc-link toc-h3" href="#implementing-consumer-and-biconsumer">Consumer &amp; BiConsumer</a>
+      <a class="toc-link toc-h3" href="#implementing-predicate-and-bipredicate">Predicate &amp; BiPredicate</a>
+      <a class="toc-link toc-h3" href="#implementing-function-and-bifunction">Function &amp; BiFunction</a>
+      <a class="toc-link toc-h3" href="#implementing-unaryoperator-and-binaryoperator">UnaryOperator &amp; BinaryOperator</a>
+      <a class="toc-link toc-h3" href="#checking-functional-interfaces">Checking Functional Interfaces</a>
+      <a class="toc-link toc-h3" href="#convenience-methods">Convenience Methods</a>
+      <a class="toc-link toc-h3" href="#functional-interfaces-for-primitives">Primitive Functional Interfaces</a>
+      <a class="toc-link toc-h2" href="#5-working-with-variables-in-lambdas"><span class="toc-dot" style="background:#f43f5e"></span>5. Variables in Lambdas</a>
+      <a class="toc-link toc-h3" href="#listing-parameters">Listing Parameters</a>
+      <a class="toc-link toc-h3" href="#local-variables-inside-a-lambda-body">Local Variables Inside Body</a>
+      <a class="toc-link toc-h3" href="#referencing-variables-from-the-lambda-body">Referencing Outer Variables</a>
+      <a class="toc-link toc-h2" href="#6-quick-interview-takeaways"><span class="toc-dot" style="background:#38bdf8"></span>6. Quick Interview Takeaways</a>
+      <a class="toc-link toc-h2" href="#7-hands-on-coding-tasks-src-ch08"><span class="toc-dot" style="background:#10b981"></span>7. Hands-on Coding Tasks</a>
+    </aside>
+
+    <main class="content">
+      <section class="note-card accent-cyan" id="1-writing-simple-lambdas">
+<h2 class="sec-title"><span class="sec-dot" style="background:#06b6d4"></span>1. Writing Simple Lambdas</h2>
+<p><strong>Functional programming</strong> lets you write code declaratively—focusing on <em>what</em> you want to do (expressions) instead of boilerplate loops and object state. A <strong>lambda expression</strong> (or <em>lambda</em>) is a block of code you can pass around like an unnamed method implementing a single-method interface, enabling <strong>deferred execution</strong> (define now, run later).</p>
+
+<h3 id="looking-at-a-lambda-example">Looking at a Lambda Example</h3>
+<p>Start with an <code>Animal</code> record, a trait-checking interface, and a traditional implementation class:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public record Animal(String species, boolean canHop, boolean canSwim) { }</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface CheckTrait {
+   boolean test(Animal a);
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public class CheckIfHopper implements CheckTrait {
+   public boolean test(Animal a) {
+      return a.canHop();
+   }
+}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">1:  import java.util.*;
+2:  public class TraditionalSearch {
+3:     public static void main(String[] args) {
+4:
+5:        // list of animals
+6:        var animals = new ArrayList&lt;Animal&gt;();
+7:        animals.add(new Animal(&quot;fish&quot;, false, true));
+8:        animals.add(new Animal(&quot;kangaroo&quot;, true, false));
+9:        animals.add(new Animal(&quot;rabbit&quot;, true, false));
+10:       animals.add(new Animal(&quot;turtle&quot;, false, true));
+11:
+12:       // pass class that does check
+13:       print(animals, new CheckIfHopper());
+14:    }
+15:    private static void print(List&lt;Animal&gt; animals, CheckTrait checker) {
+16:       for (Animal animal : animals) {
+17:
+18:          // General check
+19:          if (checker.test(animal))
+20:             System.out.print(animal + &quot; &quot;);
+21:       }
+22:       System.out.println();
+23:    }
+24: }</code></pre>
+</div>
+
+<p>Instead of creating a new class like <code>CheckIfSwims</code> for every condition, keep <code>print()</code> untouched and pass a lambda directly on line 13:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">13:       print(animals, a -&gt; a.canHop());</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">13:       print(animals, a -&gt; a.canSwim());</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">13:       print(animals, a -&gt; !a.canSwim());</code></pre>
+</div>
+
+<h3 id="learning-lambda-syntax">Learning Lambda Syntax</h3>
+<p>Java uses <strong>context</strong> (the expected functional interface parameter/return types) to infer what a lambda means. These two forms are equivalent:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">a -&gt; a.canHop()
+ 
+(Animal a) -&gt; { return a.canHop(); }</code></pre>
+</div>
+
+<p>You can mix and match optional parts:</p>
+<ul>
+  <li><strong>Parentheses <code>()</code></strong> around parameters can be omitted <strong>only</strong> when there is <strong>exactly one parameter</strong> and its <strong>type is NOT explicitly declared</strong>.</li>
+  <li><strong>Braces <code>{}</code>, <code>return</code>, and <code>;</code></strong> can be omitted when the body is a single expression.</li>
+  <li>Fun fact: <code>s -&gt; {}</code> is a valid empty-body lambda (no semicolon or <code>return</code> needed).</li>
+</ul>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">a -&gt; { return a.canHop(); }
+(Animal a) -&gt; a.canHop()</code></pre>
+</div>
+
+<h4>Table 8.1 — Valid lambdas that return a <code>boolean</code></h4>
+<div class="table-wrap"><table>
+  <thead><tr><th>Lambda</th><th># of parameters</th></tr></thead>
+  <tbody>
+    <tr><td><code>() -&gt; true</code></td><td>0</td></tr>
+    <tr><td><code>x -&gt; x.startsWith("test")</code></td><td>1</td></tr>
+    <tr><td><code>(String x) -&gt; x.startsWith("test")</code></td><td>1</td></tr>
+    <tr><td><code>(x, y) -&gt; { return x.startsWith("test"); }</code></td><td>2</td></tr>
+    <tr><td><code>(String x, String y) -&gt; x.startsWith("test")</code></td><td>2</td></tr>
+  </tbody>
+</table></div>
+
+<h4>Table 8.2 — Invalid lambdas that should return a <code>boolean</code></h4>
+<div class="table-wrap"><table>
+  <thead><tr><th>Invalid lambda</th><th>Reason</th></tr></thead>
+  <tbody>
+    <tr><td><code>x, y -&gt; x.startsWith("fish")</code></td><td>Missing parentheses on left</td></tr>
+    <tr><td><code>x -&gt; { x.startsWith("camel"); }</code></td><td>Missing <code>return</code> on right</td></tr>
+    <tr><td><code>x -&gt; { return x.startsWith("giraffe") }</code></td><td>Missing semicolon inside braces</td></tr>
+    <tr><td><code>String x -&gt; x.endsWith("eagle")</code></td><td>Missing parentheses on left</td></tr>
+  </tbody>
+</table></div>
+
+<h3 id="assigning-lambdas-to-var">Assigning Lambdas to <code>var</code></h3>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> var invalid = (Animal a) -&gt; a.canHop();  // DOES NOT COMPILE</code></pre>
+</div>
+<p>Both <code>var</code> and lambdas rely on surrounding context to determine their type. Together, there is not enough information to infer which functional interface should be used.</p>
+</section>
+
+<section class="note-card accent-violet" id="2-coding-functional-interfaces">
+<h2 class="sec-title"><span class="sec-dot" style="background:#8b5cf6"></span>2. Coding Functional Interfaces</h2>
+<p>A <strong>functional interface</strong> is an interface with <strong>exactly one abstract method</strong> — known as the <strong>SAM (Single Abstract Method)</strong> rule. Only functional interfaces can be used as lambda targets.</p>
+
+<h3 id="defining-a-functional-interface">Defining a Functional Interface</h3>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">@FunctionalInterface
+public interface Sprint {
+   public void sprint(int speed);
+}
+ 
+public class Tiger implements Sprint {
+   public void sprint(int speed) {
+      System.out.println(&quot;Animal is sprinting fast! &quot; + speed);
+   }
+}</code></pre>
+</div>
+
+<div class="callout callout-tip">
+  <div class="callout-icon">💡</div>
+  <div class="callout-body">
+    <p><strong><code>@FunctionalInterface</code> is optional</strong> — having exactly one abstract method is what makes an interface functional. Adding the annotation asks the compiler to enforce the SAM rule and fail if someone adds a second abstract method later.</p>
+  </div>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> @FunctionalInterface  // DOES NOT COMPILE
+public interface Dance {
+   void move();
+   void rest();
+}</code></pre>
+</div>
+
+<p>Which of these four interfaces are functional interfaces (assuming <code>Sprint</code> above)?</p>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface Dash extends Sprint {}
+ 
+public interface Skip extends Sprint {
+   void skip();
+}
+ 
+public interface Sleep {
+   private void snore() {}
+   default int getZzz() { return 1; }
+}
+ 
+public interface Climb {
+   void reach();
+   default void fall() {}
+   static int getBackUp() { return 100; }
+   private static boolean checkHeight() { return true; }
+}</code></pre>
+</div>
+<ul>
+  <li><strong><code>Dash</code>:</strong> ✅ Functional — inherits the single abstract method <code>sprint()</code>.</li>
+  <li><strong><code>Skip</code>:</strong> ❌ Not functional — has <em>two</em> abstract methods (<code>sprint()</code> and <code>skip()</code>).</li>
+  <li><strong><code>Sleep</code>:</strong> ❌ Not functional — <code>private</code> and <code>default</code> methods do <strong>not</strong> count as abstract methods (0 abstract methods).</li>
+  <li><strong><code>Climb</code>:</strong> ✅ Functional — <code>default</code>, <code>static</code>, and <code>private static</code> methods don't count; only <code>reach()</code> is abstract.</li>
+</ul>
+
+<h3 id="adding-object-methods">Adding <code>Object</code> Methods</h3>
+<p>Abstract methods whose signatures match <strong>public</strong> methods of <code>java.lang.Object</code> do <strong>not</strong> count toward the SAM rule, because every implementing class automatically inherits them from <code>Object</code>:</p>
+<ul>
+  <li><code>public String toString()</code></li>
+  <li><code>public boolean equals(Object)</code></li>
+  <li><code>public int hashCode()</code></li>
+</ul>
+<div class="callout callout-warn">
+  <div class="callout-icon">⚠️</div>
+  <div class="callout-body">
+    <p>You cannot declare an interface method incompatible with <code>Object</code> (e.g., <code>int toString()</code> does not compile). And watch out for subtle parameter differences like <code>equals(Hibernate o)</code> — that is an <em>overload</em>, not <code>Object.equals(Object)</code>, so it <strong>does</strong> count toward SAM!</p>
+  </div>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface Soar {
+   abstract String toString();
+}</code></pre>
+</div>
+<p><code>Soar</code> is <strong>not</strong> a functional interface (0 counted abstract methods).</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface Dive {
+   String toString();
+   public boolean equals(Object o);
+   public abstract int hashCode();
+   public void dive();
+}</code></pre>
+</div>
+<p><code>Dive</code> <strong>is</strong> a functional interface (<code>dive()</code> is the single abstract method).</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface Hibernate {
+   String toString();
+   public boolean equals(Hibernate o);
+   public abstract int hashCode();
+   public void rest();
+}</code></pre>
+</div>
+<p><code>Hibernate</code> is <strong>not</strong> a functional interface — <code>equals(Hibernate)</code> + <code>rest()</code> = 2 abstract methods.</p>
+</section>
+
+<section class="note-card accent-emerald" id="3-using-method-references">
+<h2 class="sec-title"><span class="sec-dot" style="background:#10b981"></span>3. Using Method References</h2>
+<p>A <strong>method reference</strong> (<code>::</code>) is a compact shorthand for a lambda that simply delegates to an existing method or constructor. It behaves the exact same way at runtime (deferred execution).</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public interface LearnToSpeak {
+   void speak(String sound);
+}
+
+public class DuckHelper {
+   public static void teacher(String name, LearnToSpeak learner) {
+      // Exercise patience (omitted)
+      learner.speak(name);
+   }
+}
+
+public class Duckling {
+   public static void makeSound(String sound) {
+      LearnToSpeak learner = s -&gt; System.out.println(s);
+      DuckHelper.teacher(sound, learner);
+   }
+}</code></pre>
+</div>
+<p>Shortened with a method reference:</p>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">LearnToSpeak learner = System.out::println;</code></pre>
+</div>
+
+<h3 id="calling-static-methods">Calling <code>static</code> Methods</h3>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">interface Converter { 
+   long round(double num);
+}
+
+14: Converter methodRef = Math::round;
+15: Converter lambda = x -&gt; Math.round(x);
+16:
+17: System.out.println(methodRef.round(100.1));  // 100</code></pre>
+</div>
+<p><code>Math.round</code> is overloaded (<code>double</code> and <code>float</code>). Java picks the <code>double</code> overload from the <code>Converter</code> target context.</p>
+
+<h3 id="instance-methods-on-a-particular-object">Calling Instance Methods on a Particular Object</h3>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">interface StringStart {
+   boolean beginningCheck(String prefix);
+}
+
+18: var str = &quot;Zoo&quot;;
+19: StringStart methodRef = str::startsWith;
+20: StringStart lambda = s -&gt; str.startsWith(s);
+21:
+22: System.out.println(methodRef.beginningCheck(&quot;A&quot;));  // false</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">interface StringChecker {
+   boolean check();
+}
+
+18: var str = &quot;&quot;;
+19: StringChecker methodRef = str::isEmpty;
+20: StringChecker lambda = () -&gt; str.isEmpty();
+21:
+22: System.out.print(methodRef.check());  // true</code></pre>
+</div>
+
+<p>All method references can be rewritten as lambdas, but <strong>not every lambda can be written as a method reference</strong> (you can't hard-code an argument like <code>"Zoo"</code> inside <code>::</code>):</p>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var str = &quot;&quot;;
+StringChecker lambda = () -&gt; str.startsWith(&quot;Zoo&quot;);
+
+StringChecker methodReference = str::startsWith;         // DOES NOT COMPILE
+ 
+StringChecker methodReference = str::startsWith(&quot;Zoo&quot;);  // DOES NOT COMPILE</code></pre>
+</div>
+
+<h3 id="instance-methods-on-a-parameter">Calling Instance Methods on a Parameter</h3>
+<p>Looks like a <code>static</code> reference, but Java uses the <strong>first parameter supplied at runtime</strong> as the receiver object (and any remaining parameters as method arguments):</p>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">interface StringParameterChecker {
+   boolean check(String text);
+}
+
+23: StringParameterChecker methodRef = String::isEmpty;
+24: StringParameterChecker lambda = s -&gt; s.isEmpty();
+25:
+26: System.out.println(methodRef.check(&quot;Zoo&quot;));  // false</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">interface StringTwoParameterChecker {
+   boolean check(String text, String prefix);
+}
+
+26: StringTwoParameterChecker methodRef = String::startsWith;
+27: StringTwoParameterChecker lambda = (s, p) -&gt; s.startsWith(p);
+28:
+29: System.out.println(methodRef.check(&quot;Zoo&quot;, &quot;A&quot;));  // false</code></pre>
+</div>
+
+<h3 id="calling-constructors">Calling Constructors</h3>
+<p>The exact same <code>String::new</code> reference calls different constructors depending on the target context:</p>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">interface EmptyStringCreator {
+   String create();
+}
+
+30: EmptyStringCreator methodRef = String::new;
+31: EmptyStringCreator lambda = () -&gt; new String();
+32:
+33: var myString = methodRef.create();
+34: System.out.println(myString.equals(&quot;Snake&quot;));  // false</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">interface StringCopier {
+   String copy(String value);
+}
+
+32: StringCopier methodRef = String::new;
+33: StringCopier lambda = x -&gt; new String(x);
+34:
+35: var myString = methodRef.copy(&quot;Zebra&quot;);
+36: System.out.println(myString.equals(&quot;Zebra&quot;));  // true</code></pre>
+</div>
+
+<h3 id="reviewing-method-references">Reviewing Method References (Table 8.3)</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Type</th><th>Before colon</th><th>After colon</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><code>static</code> methods</td><td>Class name</td><td>Method name</td><td><code>Math::random</code></td></tr>
+    <tr><td>Instance methods on a particular object</td><td>Instance variable name</td><td>Method name</td><td><code>str::startsWith</code></td></tr>
+    <tr><td>Instance methods on a parameter</td><td>Class name</td><td>Method name</td><td><code>String::isEmpty</code></td></tr>
+    <tr><td>Constructor</td><td>Class name</td><td><code>new</code></td><td><code>String::new</code></td></tr>
+  </tbody>
+</table></div>
+</section>
+
+<section class="note-card accent-amber" id="4-working-with-built-in-functional-interfaces">
+<h2 class="sec-title"><span class="sec-dot" style="background:#f59e0b"></span>4. Working with Built-in Functional Interfaces</h2>
+<p>All core functional interfaces live in <code>java.util.function</code>. Memorize <strong>Table 8.4</strong> cold! (<code>T</code>/<code>U</code> = input types, <code>R</code> = return type; <code>Comparator</code> is covered in Ch 9, <code>Runnable</code> &amp; <code>Callable</code> in Ch 13.)</p>
+
+<h4>Table 8.4 — Common functional interfaces</h4>
+<div class="table-wrap"><table>
+  <thead><tr><th>Functional interface</th><th>Return type</th><th>Method name</th><th># of parameters</th></tr></thead>
+  <tbody>
+    <tr><td><code>Supplier&lt;T&gt;</code></td><td><code>T</code></td><td><code>get()</code></td><td>0</td></tr>
+    <tr><td><code>Consumer&lt;T&gt;</code></td><td><code>void</code></td><td><code>accept(T)</code></td><td>1 (<code>T</code>)</td></tr>
+    <tr><td><code>BiConsumer&lt;T, U&gt;</code></td><td><code>void</code></td><td><code>accept(T, U)</code></td><td>2 (<code>T, U</code>)</td></tr>
+    <tr><td><code>Predicate&lt;T&gt;</code></td><td><code>boolean</code></td><td><code>test(T)</code></td><td>1 (<code>T</code>)</td></tr>
+    <tr><td><code>BiPredicate&lt;T, U&gt;</code></td><td><code>boolean</code></td><td><code>test(T, U)</code></td><td>2 (<code>T, U</code>)</td></tr>
+    <tr><td><code>Function&lt;T, R&gt;</code></td><td><code>R</code></td><td><code>apply(T)</code></td><td>1 (<code>T</code>)</td></tr>
+    <tr><td><code>BiFunction&lt;T, U, R&gt;</code></td><td><code>R</code></td><td><code>apply(T, U)</code></td><td>2 (<code>T, U</code>)</td></tr>
+    <tr><td><code>UnaryOperator&lt;T&gt;</code></td><td><code>T</code></td><td><code>apply(T)</code></td><td>1 (<code>T</code>)</td></tr>
+    <tr><td><code>BinaryOperator&lt;T&gt;</code></td><td><code>T</code></td><td><code>apply(T, T)</code></td><td>2 (<code>T, T</code>)</td></tr>
+  </tbody>
+</table></div>
+
+<h3 id="implementing-supplier">Implementing <code>Supplier</code></h3>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">@FunctionalInterface
+public interface Supplier&lt;T&gt; {
+   T get();
+}
+
+Supplier&lt;LocalDate&gt; s1 = LocalDate::now;
+Supplier&lt;LocalDate&gt; s2 = () -&gt; LocalDate.now();
+ 
+LocalDate d1 = s1.get();
+LocalDate d2 = s2.get();
+ 
+System.out.println(d1);  // 2025-02-20
+System.out.println(d2);  // 2025-02-20</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">Supplier&lt;StringBuilder&gt; s1 = StringBuilder::new;
+Supplier&lt;StringBuilder&gt; s2 = () -&gt; new StringBuilder();
+ 
+System.out.println(s1.get());  // Empty string
+System.out.println(s2.get());  // Empty string
+
+Supplier&lt;ArrayList&lt;String&gt;&gt; s3 = ArrayList::new;
+ArrayList&lt;String&gt; a1 = s3.get();
+System.out.println(a1);  // []</code></pre>
+</div>
+<p>Printing <code>s3</code> directly prints an in-memory lambda class name like <code>functionalinterface.BuiltIns$$Lambda$1/0x0000000800066840@4909b8da</code> (<code>$$</code> means it only exists in memory, not in a <code>.class</code> file).</p>
+
+<h3 id="implementing-consumer-and-biconsumer">Implementing <code>Consumer</code> and <code>BiConsumer</code></h3>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">@FunctionalInterface
+public interface Consumer&lt;T&gt; {
+   void accept(T t);
+   // omitted default method
+}
+ 
+@FunctionalInterface
+public interface BiConsumer&lt;T, U&gt; {
+   void accept(T t, U u);
+   // omitted default method
+}
+
+Consumer&lt;String&gt; c1 = System.out::println;
+Consumer&lt;String&gt; c2 = x -&gt; System.out.println(x);
+ 
+c1.accept(&quot;Annie&quot;);  // Annie
+c2.accept(&quot;Annie&quot;);  // Annie</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var map = new HashMap&lt;String, Integer&gt;();
+BiConsumer&lt;String, Integer&gt; b1 = map::put;
+BiConsumer&lt;String, Integer&gt; b2 = (k, v) -&gt; map.put(k, v);
+ 
+b1.accept(&quot;chicken&quot;, 7);
+b2.accept(&quot;chick&quot;, 1);
+ 
+System.out.println(map);  // {chicken=7, chick=1}</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var map = new HashMap&lt;String, String&gt;();
+BiConsumer&lt;String, String&gt; b1 = map::put;
+BiConsumer&lt;String, String&gt; b2 = (k, v) -&gt; map.put(k, v);
+ 
+b1.accept(&quot;chicken&quot;, &quot;Cluck&quot;);
+b2.accept(&quot;chick&quot;, &quot;Tweep&quot;);
+ 
+System.out.println(map);  // {chicken=Cluck, chick=Tweep}</code></pre>
+</div>
+
+<h3 id="implementing-predicate-and-bipredicate">Implementing <code>Predicate</code> and <code>BiPredicate</code></h3>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">@FunctionalInterface
+public interface Predicate&lt;T&gt; {
+   boolean test(T t);
+   // omitted default and static methods
+}
+ 
+@FunctionalInterface
+public interface BiPredicate&lt;T, U&gt; {
+   boolean test(T t, U u);
+   // omitted default methods
+}
+
+Predicate&lt;String&gt; p1 = String::isEmpty;
+Predicate&lt;String&gt; p2 = x -&gt; x.isEmpty();
+ 
+System.out.println(p1.test(&quot;&quot;));  // true
+System.out.println(p2.test(&quot;&quot;));  // true
+
+BiPredicate&lt;String, String&gt; b1 = String::startsWith;
+BiPredicate&lt;String, String&gt; b2 =
+   (string, prefix) -&gt; string.startsWith(prefix);
+ 
+System.out.println(b1.test(&quot;chicken&quot;, &quot;chick&quot;));  // true
+System.out.println(b2.test(&quot;chicken&quot;, &quot;chick&quot;));  // true</code></pre>
+</div>
+
+<h3 id="implementing-function-and-bifunction">Implementing <code>Function</code> and <code>BiFunction</code></h3>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">@FunctionalInterface
+public interface Function&lt;T, R&gt; {
+   R apply(T t);
+   // omitted default and static methods
+}
+ 
+@FunctionalInterface
+public interface BiFunction&lt;T, U, R&gt; {
+   R apply(T t, U u);
+   // omitted default method
+}
+
+Function&lt;String, Integer&gt; f1 = String::length;
+Function&lt;String, Integer&gt; f2 = x -&gt; x.length();
+ 
+System.out.println(f1.apply(&quot;cluck&quot;));  // 5
+System.out.println(f2.apply(&quot;cluck&quot;));  // 5
+
+BiFunction&lt;String, String, String&gt; b1 = String::concat;
+BiFunction&lt;String, String, String&gt; b2 =
+   (string, toAdd) -&gt; string.concat(toAdd);
+ 
+System.out.println(b1.apply(&quot;baby &quot;, &quot;chick&quot;));  // baby chick
+System.out.println(b2.apply(&quot;baby &quot;, &quot;chick&quot;));  // baby chick</code></pre>
+</div>
+
+<h3 id="implementing-unaryoperator-and-binaryoperator">Implementing <code>UnaryOperator</code> and <code>BinaryOperator</code></h3>
+<p>Special cases where <strong>all parameter and return types are identical</strong>: <code>UnaryOperator&lt;T&gt; extends Function&lt;T, T&gt;</code> and <code>BinaryOperator&lt;T&gt; extends BiFunction&lt;T, T, T&gt;</code>.</p>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">@FunctionalInterface
+public interface UnaryOperator&lt;T&gt; extends Function&lt;T, T&gt; { 
+   // omitted static method
+}
+ 
+@FunctionalInterface
+public interface BinaryOperator&lt;T&gt; extends BiFunction&lt;T, T, T&gt; {
+   // omitted static methods 
+}
+
+T apply(T t);         // UnaryOperator
+ 
+T apply(T t1, T t2);  // BinaryOperator
+
+UnaryOperator&lt;String&gt; u1 = String::toUpperCase;
+UnaryOperator&lt;String&gt; u2 = x -&gt; x.toUpperCase();
+ 
+System.out.println(u1.apply(&quot;chirp&quot;));  // CHIRP
+System.out.println(u2.apply(&quot;chirp&quot;));  // CHIRP
+
+BinaryOperator&lt;String&gt; b1 = String::concat;
+BinaryOperator&lt;String&gt; b2 = (string, toAdd) -&gt; string.concat(toAdd);
+ 
+System.out.println(b1.apply(&quot;baby &quot;, &quot;chick&quot;));  // baby chick
+System.out.println(b2.apply(&quot;baby &quot;, &quot;chick&quot;));  // baby chick</code></pre>
+</div>
+
+<h3 id="checking-functional-interfaces">Checking Functional Interfaces</h3>
+<p>Common exam trap: <code>Predicate&lt;T&gt;</code> returns primitive <code>boolean</code>, whereas <code>Function&lt;T, Boolean&gt;</code> returns the wrapper <code>Boolean</code>.</p>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">6: Function&lt;List&lt;String&gt;&gt; ex1 = x -&gt; x.get(0); // DOES NOT COMPILE (missing return type R)
+7: UnaryOperator&lt;Long&gt; ex2 = (Long l) -&gt; 3.14; // DOES NOT COMPILE (returns double, not Long)</code></pre>
+</div>
+
+<h3 id="convenience-methods">Using Convenience Methods (Table 8.5)</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Interface instance</th><th>Method return type</th><th>Method name</th><th>Method parameters</th></tr></thead>
+  <tbody>
+    <tr><td><code>Consumer</code></td><td><code>Consumer</code></td><td><code>andThen()</code></td><td><code>Consumer</code></td></tr>
+    <tr><td><code>Function</code></td><td><code>Function</code></td><td><code>andThen()</code></td><td><code>Function</code></td></tr>
+    <tr><td><code>Function</code></td><td><code>Function</code></td><td><code>compose()</code></td><td><code>Function</code></td></tr>
+    <tr><td><code>Predicate</code></td><td><code>Predicate</code></td><td><code>and()</code></td><td><code>Predicate</code></td></tr>
+    <tr><td><code>Predicate</code></td><td><code>Predicate</code></td><td><code>negate()</code></td><td>—</td></tr>
+    <tr><td><code>Predicate</code></td><td><code>Predicate</code></td><td><code>or()</code></td><td><code>Predicate</code></td></tr>
+  </tbody>
+</table></div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">Predicate&lt;String&gt; egg = s -&gt; s.contains(&quot;egg&quot;);
+Predicate&lt;String&gt; brown = s -&gt; s.contains(&quot;brown&quot;);
+
+Predicate&lt;String&gt; brownEggs = egg.and(brown);
+Predicate&lt;String&gt; otherEggs = egg.and(brown.negate());</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">Consumer&lt;String&gt; c1 = x -&gt; System.out.print(&quot;1: &quot; + x);
+Consumer&lt;String&gt; c2 = x -&gt; System.out.print(&quot;,2: &quot; + x);
+ 
+Consumer&lt;String&gt; combined = c1.andThen(c2);
+combined.accept(&quot;Annie&quot;);  // 1: Annie,2: Annie</code></pre>
+</div>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">Function&lt;Integer, Integer&gt; before = x -&gt; x + 1;
+Function&lt;Integer, Integer&gt; after = x -&gt; x * 2;
+ 
+Function&lt;Integer, Integer&gt; combined = after.compose(before);
+System.out.println(combined.apply(3));   // 8</code></pre>
+</div>
+<p><em>Remember the order:</em> <code>after.compose(before)</code> runs <code>before</code> <strong>first</strong>, then <code>after</code>. <code>a.andThen(b)</code> runs <code>a</code> <strong>first</strong>, then <code>b</code>.</p>
+
+<h3 id="functional-interfaces-for-primitives">Functional Interfaces for Primitives</h3>
+<p>Avoid autoboxing overhead with primitive variants for <code>boolean</code> (only <code>BooleanSupplier</code>), <code>double</code>, <code>int</code>, and <code>long</code>:</p>
+
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">@FunctionalInterface
+public interface BooleanSupplier {
+   boolean getAsBoolean();
+}
+
+12: BooleanSupplier b1 = () -&gt; true;
+13: BooleanSupplier b2 = () -&gt; Math.random()&gt; .5;
+14: System.out.println(b1.getAsBoolean());  // true
+15: System.out.println(b2.getAsBoolean());  // false</code></pre>
+</div>
+
+<h4>Table 8.6 — Common functional interfaces for primitives</h4>
+<div class="table-wrap"><table>
+  <thead><tr><th>Functional interfaces</th><th>Return type</th><th>Single abstract method</th><th># of parameters</th></tr></thead>
+  <tbody>
+    <tr><td><code>DoubleSupplier</code>, <code>IntSupplier</code>, <code>LongSupplier</code></td><td><code>double</code>, <code>int</code>, <code>long</code></td><td><code>getAsDouble</code>, <code>getAsInt</code>, <code>getAsLong</code></td><td>0</td></tr>
+    <tr><td><code>DoubleConsumer</code>, <code>IntConsumer</code>, <code>LongConsumer</code></td><td><code>void</code></td><td><code>accept</code></td><td>1 (<code>double</code> / <code>int</code> / <code>long</code>)</td></tr>
+    <tr><td><code>DoublePredicate</code>, <code>IntPredicate</code>, <code>LongPredicate</code></td><td><code>boolean</code></td><td><code>test</code></td><td>1 (<code>double</code> / <code>int</code> / <code>long</code>)</td></tr>
+    <tr><td><code>DoubleFunction&lt;R&gt;</code>, <code>IntFunction&lt;R&gt;</code>, <code>LongFunction&lt;R&gt;</code></td><td><code>R</code></td><td><code>apply</code></td><td>1 (<code>double</code> / <code>int</code> / <code>long</code>)</td></tr>
+    <tr><td><code>DoubleUnaryOperator</code>, <code>IntUnaryOperator</code>, <code>LongUnaryOperator</code></td><td><code>double</code>, <code>int</code>, <code>long</code></td><td><code>applyAsDouble</code>, <code>applyAsInt</code>, <code>applyAsLong</code></td><td>1 (<code>double</code> / <code>int</code> / <code>long</code>)</td></tr>
+    <tr><td><code>DoubleBinaryOperator</code>, <code>IntBinaryOperator</code>, <code>LongBinaryOperator</code></td><td><code>double</code>, <code>int</code>, <code>long</code></td><td><code>applyAsDouble</code>, <code>applyAsInt</code>, <code>applyAsLong</code></td><td>2 (same primitive pair)</td></tr>
+  </tbody>
+</table></div>
+
+<h4>Table 8.7 — Primitive-specific functional interfaces</h4>
+<div class="table-wrap"><table>
+  <thead><tr><th>Functional interfaces</th><th>Return type</th><th>Single abstract method</th><th># of parameters</th></tr></thead>
+  <tbody>
+    <tr><td><code>ToDoubleFunction&lt;T&gt;</code>, <code>ToIntFunction&lt;T&gt;</code>, <code>ToLongFunction&lt;T&gt;</code></td><td><code>double</code>, <code>int</code>, <code>long</code></td><td><code>applyAsDouble</code>, <code>applyAsInt</code>, <code>applyAsLong</code></td><td>1 (<code>T</code>)</td></tr>
+    <tr><td><code>ToDoubleBiFunction&lt;T, U&gt;</code>, <code>ToIntBiFunction&lt;T, U&gt;</code>, <code>ToLongBiFunction&lt;T, U&gt;</code></td><td><code>double</code>, <code>int</code>, <code>long</code></td><td><code>applyAsDouble</code>, <code>applyAsInt</code>, <code>applyAsLong</code></td><td>2 (<code>T, U</code>)</td></tr>
+    <tr><td><code>DoubleToIntFunction</code>, <code>DoubleToLongFunction</code>, <code>IntToDoubleFunction</code>, <code>IntToLongFunction</code>, <code>LongToDoubleFunction</code>, <code>LongToIntFunction</code></td><td><code>int</code>, <code>long</code>, <code>double</code>, <code>long</code>, <code>double</code>, <code>int</code></td><td><code>applyAsInt</code> / <code>applyAsLong</code> / <code>applyAsDouble</code></td><td>1 (source primitive)</td></tr>
+    <tr><td><code>ObjDoubleConsumer&lt;T&gt;</code>, <code>ObjIntConsumer&lt;T&gt;</code>, <code>ObjLongConsumer&lt;T&gt;</code></td><td><code>void</code></td><td><code>accept</code></td><td>2 (<code>T, primitive</code>)</td></tr>
+  </tbody>
+</table></div>
+</section>
+
+<section class="note-card accent-rose" id="5-working-with-variables-in-lambdas">
+<h2 class="sec-title"><span class="sec-dot" style="background:#f43f5e"></span>5. Working with Variables in Lambdas</h2>
+<p>Variables show up in three places: the <strong>parameter list</strong>, <strong>local variables inside the body</strong>, and <strong>outer variables referenced by the body</strong>.</p>
+
+<h3 id="listing-parameters">Listing Parameters</h3>
+<p>All three styles are interchangeable—and you can add <code>final</code> or annotations when using an explicit type or <code>var</code>:</p>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">Predicate&lt;String&gt; p = x -&gt; true;
+Predicate&lt;String&gt; p = (var x) -&gt; true;
+Predicate&lt;String&gt; p = (String x) -&gt; true;
+
+public void counts(List&lt;Integer&gt; list) {
+   list.sort((final var x, @Deprecated var y) -&gt; x.compareTo(y));
+}</code></pre>
+</div>
+
+<p><strong>Consistency rule:</strong> all parameters in a lambda must use the <strong>exact same format</strong> (all untyped, all explicit types, or all <code>var</code>):</p>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">5: (var x, y) -&gt; &quot;Hello&quot;                  // DOES NOT COMPILE
+6: (var x, Integer y) -&gt; true             // DOES NOT COMPILE
+7: (String x, var y, Integer z) -&gt; true   // DOES NOT COMPILE
+8: (Integer x, y) -&gt; &quot;goodbye&quot;            // DOES NOT COMPILE</code></pre>
+</div>
+
+<h3 id="local-variables-inside-a-lambda-body">Using Local Variables Inside a Lambda Body</h3>
+<p>A lambda block may declare new local variables, but it <strong>cannot redeclare</strong> a parameter or local variable already in scope—and don't forget the semicolon after the closing <code>}</code> of the lambda statement!</p>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">(a, b) -&gt; { int c = 0; return 5; }      // OK
+(a, b) -&gt; { int a = 0; return 5; }      // DOES NOT COMPILE (redeclares a)
+
+11: public void variables(int a) {
+12:    int b = 1;
+13:    Predicate&lt;Integer&gt; p1 = a -&gt; {   // Error 1: a already in scope
+14:       int b = 0;                    // Error 2: b already in scope
+15:       int c = 0;
+16:       return b == c; }              // Error 3: missing ; after }
+17: }</code></pre>
+</div>
+
+<div class="callout callout-real">
+  <div class="callout-icon">🚀</div>
+  <div class="callout-body">
+    <p><strong>Real World Scenario — Keep your lambdas short:</strong> Multi-line lambdas with <code>return</code> statements are usually a hint to extract a helper method and call it via a method reference (e.g., <code>Predicate&lt;Integer&gt; p1 = this::returnSame;</code>). Chained stream pipelines (Ch 10) become much easier to read.</p>
+  </div>
+</div>
+
+<h3 id="referencing-variables-from-the-lambda-body">Referencing Variables from the Lambda Body</h3>
+<p>Instance and <code>static</code> variables are always accessible. Local variables and method parameters can only be referenced if they are <strong><code>final</code> or effectively final</strong> (never reassigned anywhere in the method, even <em>after</em> the lambda!):</p>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java"> 2:  public class Crow {
+ 3:     private String color;
+ 4:     public void caw(String name) {
+ 5:        String volume = &quot;loudly&quot;;
+ 6:        name = &quot;Caty&quot;;
+ 7:        color = &quot;black&quot;;
+ 8:
+ 9:        Consumer&lt;String&gt; consumer = s -&gt;
+10:          System.out.println(name + &quot; says &quot;       // DOES NOT COMPILE
+11:             + volume + &quot; that she is &quot; + color);  // DOES NOT COMPILE
+12:       volume = &quot;softly&quot;;
+13:    }
+14: }</code></pre>
+</div>
+<p>Notice the compiler error is reported <em>inside the lambda</em> (lines 10 and 11), even though <code>volume</code> is reassigned on line 12!</p>
+
+<h4>Table 8.8 — Rules for accessing a variable from a lambda body inside a method</h4>
+<div class="table-wrap"><table>
+  <thead><tr><th>Variable type</th><th>Rule</th></tr></thead>
+  <tbody>
+    <tr><td>Instance variable</td><td>Allowed</td></tr>
+    <tr><td><code>static</code> variable</td><td>Allowed</td></tr>
+    <tr><td>Local variable</td><td>Allowed if <code>final</code> or effectively final</td></tr>
+    <tr><td>Method parameter</td><td>Allowed if <code>final</code> or effectively final</td></tr>
+    <tr><td>Lambda parameter</td><td>Allowed</td></tr>
+  </tbody>
+</table></div>
+</section>
+
+<section class="note-card accent-sky" id="6-quick-interview-takeaways">
+<h2 class="sec-title"><span class="sec-dot" style="background:#38bdf8"></span>6. Quick Interview Takeaways</h2>
+<ul>
+  <li><strong>Lambda syntax:</strong> Omit <code>()</code> only for 1 untyped param; omit <code>{}</code>, <code>return</code>, and <code>;</code> only for a single expression. Cannot assign a lambda directly to <code>var</code> (no target context).</li>
+  <li><strong>Functional interface (SAM):</strong> Exactly 1 abstract method. <code>@FunctionalInterface</code> is optional (recommended). <code>default</code>, <code>static</code>, <code>private</code>, <code>private static</code>, and public <code>Object</code> methods (<code>toString</code>, <code>equals(Object)</code>, <code>hashCode</code>) don't count toward SAM.</li>
+  <li><strong>4 method reference formats:</strong> <code>Class::staticMethod</code>, <code>obj::instanceMethod</code>, <code>Class::instanceMethod</code> (1st param is receiver), and <code>Class::new</code>.</li>
+  <li><strong>Core <code>java.util.function</code>:</strong> <code>Supplier.get()</code>, <code>Consumer.accept(T)</code>, <code>Predicate.test(T)</code> (returns primitive <code>boolean</code>!), <code>Function.apply(T)</code>, plus <code>Bi*</code>, <code>UnaryOperator</code>, and <code>BinaryOperator</code>.</li>
+  <li><strong>Composition order:</strong> <code>Predicate.and/or/negate</code>; <code>Consumer.andThen</code> passes the <em>same</em> input to both; <code>after.compose(before)</code> runs <code>before</code> first, <code>a.andThen(b)</code> runs <code>a</code> first.</li>
+  <li><strong>Primitives:</strong> Use <code>BooleanSupplier</code>, <code>Int/Long/Double*</code>, <code>ToIntFunction</code>, <code>ObjIntConsumer</code>, etc. to avoid autoboxing overhead (especially in streams).</li>
+  <li><strong>Variable capture:</strong> Instance &amp; <code>static</code> fields are always allowed; local vars and method params must be <code>final</code> or <strong>effectively final</strong>. Lambda param style must be consistent (all untyped, all typed, or all <code>var</code>).</li>
+</ul>
+</section>
+
+<section class="note-card accent-emerald" id="7-hands-on-coding-tasks-src-ch08">
+<h2 class="sec-title"><span class="sec-dot" style="background:#10b981"></span>7. Hands-on Coding Tasks (<code>src/ch08/</code>)</h2>
+<ol>
+  <li><a href="../src/ch08/Task1_SimpleLambdas.java" class="inline-link"><code>Task1_SimpleLambdas.java</code></a> — <code>Animal</code> record, <code>CheckTrait</code>, short vs verbose lambdas, 0/1/2-arg forms.</li>
+  <li><a href="../src/ch08/Task2_FunctionalInterfacesAndSAM.java" class="inline-link"><code>Task2_FunctionalInterfacesAndSAM.java</code></a> — <code>@FunctionalInterface</code>, inherited SAM, <code>default</code>/<code>static</code>/<code>private</code> &amp; <code>Object</code> methods.</li>
+  <li><a href="../src/ch08/Task3_MethodReferences.java" class="inline-link"><code>Task3_MethodReferences.java</code></a> — All 4 method reference formats: static, bound instance, unbound parameter instance, constructor.</li>
+  <li><a href="../src/ch08/Task4_BuiltInFunctionalInterfaces.java" class="inline-link"><code>Task4_BuiltInFunctionalInterfaces.java</code></a> — All 9 core <code>java.util.function</code> interfaces.</li>
+  <li><a href="../src/ch08/Task5_ConvenienceAndPrimitives.java" class="inline-link"><code>Task5_ConvenienceAndPrimitives.java</code></a> — <code>and</code>/<code>or</code>/<code>negate</code>, <code>andThen</code>, <code>compose</code>, and primitive functional interfaces.</li>
+  <li><a href="../src/ch08/Task6_VariablesInLambdas.java" class="inline-link"><code>Task6_VariablesInLambdas.java</code></a> — <code>var</code> parameter rules, block locals, instance/static vs effectively final capture.</li>
+</ol>
+</section>
+
+      <div class="footer-nav">
+        <div><a class="nav-btn" href="ch07-beyond-classes.html">← Chapter 7: Beyond Classes</a></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="nav-btn" href="../quizzes/ch08-lambdas-and-functional-interfaces-quiz.html">Take Chapter 8 Quiz</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Theme toggle (persisted)
+    const root = document.documentElement;
+    const toggleBtn = document.getElementById("themeToggle");
+    function applyTheme(theme) {
+      root.setAttribute("data-theme", theme);
+      toggleBtn.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+      try { localStorage.setItem("ocp-notes-theme", theme); } catch {}
+    }
+    try {
+      const saved = localStorage.getItem("ocp-notes-theme");
+      if (saved === "light" || saved === "dark") applyTheme(saved);
+    } catch {}
+    toggleBtn.addEventListener("click", () => {
+      applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    // Copy button
+    function copyCode(btn) {
+      const code = btn.closest(".code-wrap").querySelector("pre code").textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = old), 1200);
+      });
+    }
+
+    // Lightweight Java syntax highlighter (safe single-pass regex)
+    const JAVA_TOKEN_RE = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*|@\w+|"{3}[\s\S]*?"{3}|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:public|private|protected|static|final|void|return|if|else|for|while|new|class|interface|enum|record|sealed|non-sealed|permits|instanceof|switch|case|when|package|import|throws|default|abstract|synchronized|native|strictfp|volatile|transient|extends|implements|super|this|boolean|byte|short|int|long|float|double|char|var|true|false|null)\b|\b(?:String|StringBuilder|StringBuffer|Object|CharSequence|Arrays|Math|BigInteger|BigDecimal|Integer|Long|Double|Float|Short|Character|Boolean|Number|LocalDate|LocalTime|LocalDateTime|ZonedDateTime|ZoneId|Period|Duration|Instant|ChronoUnit|Month|Locale|List|ArrayList|Map|HashMap|Set|IOException|FileNotFoundException|RuntimeException|IllegalArgumentException|System|Collections|Supplier|Consumer|BiConsumer|Predicate|BiPredicate|Function|BiFunction|UnaryOperator|BinaryOperator|BooleanSupplier|IntSupplier|DoubleSupplier|LongSupplier|IntConsumer|DoubleConsumer|LongConsumer|IntPredicate|DoublePredicate|LongPredicate|IntFunction|DoubleFunction|LongFunction|IntUnaryOperator|DoubleUnaryOperator|LongUnaryOperator|IntBinaryOperator|DoubleBinaryOperator|LongBinaryOperator|ToIntFunction|ToDoubleFunction|ToLongFunction|DoubleToIntFunction|ObjIntConsumer)\b|\b\d+(?:[._]\d+)*[LlFfDd]?\b)/g;
+
+    function highlightJavaBlock(el) {
+      const src = el.textContent;
+      const highlighted = highlightText(src);
+      el.innerHTML = highlighted.replace(/(^|\n)([ \t]*<span class="tok-num">\d+<\/span>:\s*)/g, '$1<span class="tok-ln">$2</span>');
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function highlightText(text) {
+      let out = "";
+      let last = 0;
+      JAVA_TOKEN_RE.lastIndex = 0;
+      let m;
+      while ((m = JAVA_TOKEN_RE.exec(text)) !== null) {
+        out += escapeHtml(text.slice(last, m.index));
+        const tok = m[0];
+        let cls = "tok-kw";
+        if (tok.startsWith("//") || tok.startsWith("/*")) cls = "tok-cmt";
+        else if (tok.startsWith('"') || tok.startsWith("'")) cls = "tok-str";
+        else if (/^\d/.test(tok)) cls = "tok-num";
+        else if (/^[A-Z]/.test(tok)) cls = "tok-type";
+        out += `<span class="${cls}">${escapeHtml(tok)}</span>`;
+        last = m.index + tok.length;
+      }
+      out += escapeHtml(text.slice(last));
+      return out;
+    }
+
+    document.querySelectorAll("code.language-java").forEach(highlightJavaBlock);
+
+    // Scroll spy for sidebar TOC
+    const tocLinks = [...document.querySelectorAll(".toc-link")];
+    const sections = tocLinks
+      .map(a => document.querySelector(a.getAttribute("href")))
+      .filter(Boolean);
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          tocLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id));
+        }
+      });
+    }, { rootMargin: "-15% 0px -75% 0px" });
+    sections.forEach(sec => io.observe(sec));
+  </script>
+</body>
+</html>
