@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OCP Java SE 21 Study Guide — Notes &amp; Quizzes</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-elev: #121a30;
+      --card: #161f38;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --border: #263354;
+      --link: #38bdf8;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --link: #0284c7;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 450px at 10% -5%, rgba(99, 102, 241, 0.16), transparent 60%),
+        radial-gradient(700px 400px at 90% 5%, rgba(6, 182, 212, 0.14), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #10b981 0%, #0ea5e9 52%, #6366f1 100%);
+      color: #fff;
+      padding: 46px 24px 40px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+    }
+
+    .hero-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 10px 0 0;
+      max-width: 650px;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 1.02rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: #fff;
+      background: rgba(15, 23, 42, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .hero-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(15, 23, 42, 0.48);
+    }
+
+    .hero-btn-solid {
+      background: #fff;
+      color: #0f172a;
+      border-color: #fff;
+    }
+
+    .hero-btn-solid:hover {
+      background: #f1f5f9;
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+
+    .section-heading {
+      margin: 0 0 18px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .chapter-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid #38bdf8;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .chapter-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .accent-cyan { border-top-color: #06b6d4; }
+    .accent-violet { border-top-color: #8b5cf6; }
+    .accent-emerald { border-top-color: #10b981; }
+    .accent-amber { border-top-color: #f59e0b; }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chapter-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--link);
+    }
+
+    .note-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      letter-spacing: 0.04em;
+    }
+
+    .chapter-card h2 {
+      margin: 0;
+      font-size: 1.3rem;
+      letter-spacing: -0.01em;
+    }
+
+    .chapter-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+      flex: 1;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--bg-elev);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--link);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    footer {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px 40px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    footer a {
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <span class="hero-pill">OCP Java SE 21 &bull; Study Companion</span>
+        <h1>OCP Java 21 Study Guide</h1>
+        <p>Concise, interview-focused chapter notes, interactive 15-question quizzes, and hands-on Java coding tasks.</p>
+      </div>
+      <div class="hero-actions">
+        <a class="hero-btn hero-btn-solid" href="https://github.com/sroopsai/OCJP21StudyGuide" target="_blank" rel="noopener">View on GitHub</a>
+        <button class="hero-btn" id="themeToggle" type="button">Light Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <p class="section-heading">Chapters</p>
+    <div class="grid">
+      <article class="chapter-card accent-cyan">
+        <div class="card-meta">
+          <span class="chapter-badge">Chapter 4</span>
+        </div>
+        <h2>Core APIs</h2>
+        <p>Strings, StringBuilder, Equality &amp; String Pool, Arrays, Math / BigDecimal &amp; Date-Time API.</p>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="notes/ch04-core-apis.html">Read Notes</a>
+          <a class="btn" href="quizzes/ch04-core-apis-quiz.html">Take Quiz</a>
+          <a class="btn" href="https://github.com/sroopsai/OCJP21StudyGuide/tree/main/src/ch04" target="_blank" rel="noopener">Tasks</a>
+        </div>
+      </article>
+
+      <article class="chapter-card accent-violet">
+        <div class="card-meta">
+          <span class="chapter-badge">Chapter 5</span>
+        </div>
+        <h2>Methods</h2>
+        <p>Signatures, Access Modifiers, <code>final</code>, Varargs, <code>static</code>, Initializers, Pass-by-Value &amp; Overloading.</p>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="notes/ch05-methods.html">Read Notes</a>
+          <a class="btn" href="quizzes/ch05-methods-quiz.html">Take Quiz</a>
+          <a class="btn" href="https://github.com/sroopsai/OCJP21StudyGuide/tree/main/src/ch05" target="_blank" rel="noopener">Tasks</a>
+        </div>
+      </article>
+
+      <article class="chapter-card accent-emerald">
+        <div class="card-meta">
+          <span class="chapter-badge">Chapter 6</span>
+          <span class="note-pill">§7 Deferred</span>
+        </div>
+        <h2>Class Design</h2>
+        <p>Inheritance, <code>this</code>/<code>super</code>, Constructors, Initialization Order, Overriding vs Hiding, Abstract Classes &amp; Immutable Objects.</p>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="notes/ch06-class-design.html">Read Notes</a>
+          <a class="btn" href="quizzes/ch06-class-design-quiz.html">Take Quiz</a>
+          <a class="btn" href="https://github.com/sroopsai/OCJP21StudyGuide/tree/main/src/ch06" target="_blank" rel="noopener">Tasks</a>
+        </div>
+      </article>
+
+      <article class="chapter-card accent-amber">
+        <div class="card-meta">
+          <span class="chapter-badge">Chapter 7</span>
+        </div>
+        <h2>Beyond Classes</h2>
+        <p>Interfaces, Enums, Sealed Classes, Records &amp; Pattern Matching, Nested Classes &amp; Polymorphism.</p>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="notes/ch07-beyond-classes.html">Read Notes</a>
+          <a class="btn" href="quizzes/ch07-beyond-classes-quiz.html">Take Quiz</a>
+          <a class="btn" href="https://github.com/sroopsai/OCJP21StudyGuide/tree/main/src/ch07" target="_blank" rel="noopener">Tasks</a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <span>Hosted on GitHub Pages</span>
+    <a href="https://github.com/sroopsai/OCJP21StudyGuide" target="_blank" rel="noopener">sroopsai/OCJP21StudyGuide</a>
+  </footer>
+
+  <script>
+    const root = document.documentElement;
+    const toggleBtn = document.getElementById("themeToggle");
+    function applyTheme(theme) {
+      root.setAttribute("data-theme", theme);
+      toggleBtn.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+      try { localStorage.setItem("ocp-notes-theme", theme); } catch {}
+    }
+    try {
+      const saved = localStorage.getItem("ocp-notes-theme");
+      if (saved === "light" || saved === "dark") applyTheme(saved);
+    } catch {}
+    toggleBtn.addEventListener("click", () => {
+      applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+  </script>
+</body>
+</html>
