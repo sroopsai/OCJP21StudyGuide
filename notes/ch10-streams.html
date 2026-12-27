@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Chapter 10: Streams — OCP Java 21 Notes</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-elev: #121a30;
+      --card: #161f38;
+      --code-bg: #0d1326;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --border: #263354;
+      --link: #38bdf8;
+      --inline-code-bg: rgba(56, 189, 248, 0.14);
+      --inline-code-fg: #7dd3fc;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+      /* Syntax highlighting (dark) */
+      --tok-kw: #c084fc;
+      --tok-type: #38bdf8;
+      --tok-str: #34d399;
+      --tok-num: #fbbf24;
+      --tok-cmt: #64748b;
+      --tok-ln: #475569;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --code-bg: #0f172a;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --link: #0284c7;
+      --inline-code-bg: #e0f2fe;
+      --inline-code-fg: #0369a1;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 450px at 10% -5%, rgba(99, 102, 241, 0.16), transparent 60%),
+        radial-gradient(700px 400px at 90% 5%, rgba(6, 182, 212, 0.14), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.62;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 52%, #8b5cf6 100%);
+      color: #fff;
+      padding: 40px 24px 36px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+    }
+
+    .hero-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(1.9rem, 4vw, 2.7rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      max-width: 680px;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 1.02rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: #fff;
+      background: rgba(15, 23, 42, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .hero-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(15, 23, 42, 0.48);
+    }
+
+    .hero-btn-solid {
+      background: #fff;
+      color: #0f172a;
+      border-color: #fff;
+    }
+
+    .hero-btn-solid:hover {
+      background: #f1f5f9;
+    }
+
+    .layout {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 26px 20px 64px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 18px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 14px;
+      max-height: calc(100vh - 36px);
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 10px 8px;
+    }
+
+    .toc-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.87rem;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .toc-link:hover,
+    .toc-link.active {
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .toc-h2 {
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .toc-h3 {
+      padding-left: 22px;
+      font-size: 0.82rem;
+    }
+
+    .toc-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .content {
+      min-width: 0;
+      display: grid;
+      gap: 20px;
+    }
+
+    .note-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid #38bdf8;
+    }
+
+    .accent-cyan { border-top-color: #06b6d4; }
+    .accent-violet { border-top-color: #8b5cf6; }
+    .accent-emerald { border-top-color: #10b981; }
+    .accent-amber { border-top-color: #f59e0b; }
+    .accent-rose { border-top-color: #f43f5e; }
+    .accent-sky { border-top-color: #38bdf8; }
+
+    .sec-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 14px;
+      font-size: 1.45rem;
+      letter-spacing: -0.015em;
+      scroll-margin-top: 20px;
+    }
+
+    .sec-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 1.15rem;
+      color: var(--text);
+      padding-bottom: 5px;
+      border-bottom: 1px dashed var(--border);
+      scroll-margin-top: 20px;
+    }
+
+    h4 {
+      margin: 18px 0 8px;
+      font-size: 1rem;
+      color: var(--link);
+    }
+
+    p { margin: 10px 0; }
+    ul, ol { margin: 10px 0; padding-left: 22px; }
+    li { margin: 4px 0; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--inline-code-bg);
+      color: var(--inline-code-fg);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .inline-link {
+      color: var(--link);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px dotted var(--link);
+    }
+
+    .inline-link:hover { opacity: 0.85; }
+
+    .code-wrap {
+      margin: 12px 0 16px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--code-bg);
+      border: 1px solid #263354;
+    }
+
+    .code-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      background: rgba(30, 41, 59, 0.85);
+      border-bottom: 1px solid #263354;
+      gap: 8px;
+    }
+
+    .code-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .code-lang {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+    }
+
+    .code-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-err {
+      background: rgba(244, 63, 94, 0.22);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.5);
+    }
+
+    .badge-warn {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+    }
+
+    .copy-btn {
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.52;
+      color: #e2e8f0;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      border-radius: 0;
+      font-size: inherit;
+    }
+
+    .tok-kw { color: var(--tok-kw); font-weight: 600; }
+    .tok-type { color: var(--tok-type); }
+    .tok-str { color: var(--tok-str); }
+    .tok-num { color: var(--tok-num); }
+    .tok-cmt { color: var(--tok-cmt); font-style: italic; }
+    .tok-ln { color: var(--tok-ln); user-select: none; }
+    .tok-ln .tok-num { color: var(--tok-ln); }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 10px 14px;
+      background: linear-gradient(90deg, rgba(99, 102, 241, 0.25), rgba(6, 182, 212, 0.22));
+      color: var(--text);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: rgba(148, 163, 184, 0.05);
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    .callout {
+      display: flex;
+      gap: 12px;
+      margin: 14px 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border-left: 4px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.09);
+    }
+
+    .callout-real {
+      border-left-color: #a855f7;
+      background: rgba(168, 85, 247, 0.1);
+    }
+
+    .callout-warn {
+      border-left-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .callout-tip {
+      border-left-color: #10b981;
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .callout-icon {
+      font-size: 1.25rem;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+
+    .callout-body p:first-child { margin-top: 0; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body ul { margin: 6px 0 0; }
+
+    .footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--link);
+      transform: translateY(-1px);
+    }
+
+    /* Mobile-first enhancements */
+    html { -webkit-text-size-adjust: 100%; }
+    body { overflow-x: clip; }
+    code { overflow-wrap: anywhere; word-break: break-word; }
+    pre { -webkit-overflow-scrolling: touch; }
+    pre code { overflow-wrap: normal; word-break: normal; }
+    .table-wrap { -webkit-overflow-scrolling: touch; }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 10px 8px;
+    }
+    .sidebar-header .sidebar-title { margin: 0; }
+    .toc-toggle {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--link);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .toc-list { display: block; }
+
+    .mobile-fab {
+      display: none;
+      position: fixed;
+      right: 14px;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      z-index: 50;
+      gap: 8px;
+    }
+    .fab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(15, 23, 42, 0.9);
+      color: #f1f5f9;
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    [data-theme="light"] .fab-btn {
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      border-color: #cbd5e1;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.15);
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 16px 12px calc(76px + env(safe-area-inset-bottom, 0px));
+      }
+      .sidebar {
+        position: static;
+        max-height: none;
+        padding: 12px;
+      }
+      .sidebar-header { margin: 0; }
+      .toc-toggle { display: inline-flex; }
+      .toc-list {
+        display: none;
+        margin-top: 10px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+        max-height: 55vh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .sidebar.open .toc-list { display: block; }
+      .toc-link { padding: 8px 10px; font-size: 0.9rem; min-height: 40px; }
+      .toc-h3 { padding-left: 24px; font-size: 0.85rem; }
+      .mobile-fab { display: flex; }
+      .note-card {
+        padding: 18px 14px;
+        border-radius: 14px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 26px 16px 24px; }
+      .hero h1 { font-size: 1.65rem; }
+      .hero p { font-size: 0.94rem; }
+      .hero-actions { width: 100%; gap: 8px; }
+      .hero-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+        min-height: 42px;
+        padding: 8px 12px;
+        font-size: 0.85rem;
+      }
+      .sec-title { font-size: 1.24rem; flex-wrap: wrap; gap: 8px; scroll-margin-top: 14px; }
+      h3 { font-size: 1.05rem; scroll-margin-top: 14px; }
+      h4 { font-size: 0.95rem; }
+      p, li { font-size: 0.95rem; line-height: 1.58; }
+      ul, ol { padding-left: 18px; }
+      .code-wrap { margin: 10px 0 14px; border-radius: 10px; }
+      .code-bar { padding: 6px 10px; flex-wrap: wrap; }
+      .copy-btn { padding: 5px 12px; min-height: 32px; }
+      pre { padding: 12px; font-size: 0.79rem; line-height: 1.48; }
+      .table-wrap { margin: 12px 0 14px; border-radius: 10px; }
+      table { font-size: 0.82rem; }
+      thead th, tbody td { padding: 7px 10px; }
+      .callout { padding: 12px; gap: 10px; font-size: 0.92rem; }
+      .footer-nav { flex-direction: column; align-items: stretch; gap: 8px; }
+      .footer-nav > div { display: flex; flex-direction: column; gap: 8px; }
+      .nav-btn { width: 100%; justify-content: center; min-height: 44px; font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <span class="hero-pill">OCP Java SE 21 &bull; Chapter 10</span>
+        <h1>Streams</h1>
+        <p>Optional, Stream Pipelines, Sources, Terminal &amp; Intermediate Ops, Primitive Streams, Summary Statistics, Collectors (groupingBy, partitioningBy, teeing) &amp; Spliterator</p>
+      </div>
+      <div class="hero-actions">
+        <a class="hero-btn hero-btn-solid" href="../quizzes/ch10-streams-quiz.html">Take 15-Q Quiz</a>
+        <a class="hero-btn" href="https://github.com/sroopsai/OCJP21StudyGuide/tree/main/src/ch10" target="_blank" rel="noopener">Coding Tasks</a>
+        <button class="hero-btn" id="themeToggle" type="button">Light Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title">On This Page</div>
+        <button class="toc-toggle" id="tocToggle" type="button" aria-expanded="false">Menu ▾</button>
+      </div>
+      <div class="toc-list">
+        <a class="toc-link toc-h2" href="#1-returning-an-optional"><span class="toc-dot" style="background:#06b6d4"></span>1. Returning an Optional</a>
+        <a class="toc-link toc-h3" href="#creating-an-optional">Creating &amp; Reading Optional</a>
+        <a class="toc-link toc-h3" href="#empty-optional">Dealing with Empty Optional</a>
+        <a class="toc-link toc-h2" href="#2-stream-pipeline-and-sources"><span class="toc-dot" style="background:#8b5cf6"></span>2. Pipeline &amp; Sources</a>
+        <a class="toc-link toc-h3" href="#creating-stream-sources">Finite &amp; Infinite Sources</a>
+        <a class="toc-link toc-h2" href="#3-terminal-operations"><span class="toc-dot" style="background:#10b981"></span>3. Terminal Operations</a>
+        <a class="toc-link toc-h3" href="#reducing">Reducing (3 Overloads)</a>
+        <a class="toc-link toc-h3" href="#collecting-custom">Collecting (3-Arg Form)</a>
+        <a class="toc-link toc-h2" href="#4-intermediate-operations"><span class="toc-dot" style="background:#f59e0b"></span>4. Intermediate Operations</a>
+        <a class="toc-link toc-h3" href="#putting-pipeline-together">Putting Together the Pipeline</a>
+        <a class="toc-link toc-h2" href="#5-primitive-streams"><span class="toc-dot" style="background:#f43f5e"></span>5. Primitive Streams</a>
+        <a class="toc-link toc-h3" href="#mapping-between-streams">Mapping Between Streams</a>
+        <a class="toc-link toc-h3" href="#primitive-optionals-stats">Optionals &amp; Summary Stats</a>
+        <a class="toc-link toc-h2" href="#6-advanced-concepts"><span class="toc-dot" style="background:#38bdf8"></span>6. Advanced Pipeline Concepts</a>
+        <a class="toc-link toc-h3" href="#chaining-optionals">Chaining Optionals</a>
+        <a class="toc-link toc-h3" href="#collectors-grouping">Collectors, Grouping &amp; Teeing</a>
+        <a class="toc-link toc-h3" href="#spliterator">Using a Spliterator</a>
+        <a class="toc-link toc-h2" href="#7-quick-interview-takeaways"><span class="toc-dot" style="background:#10b981"></span>7. Quick Interview Takeaways</a>
+        <a class="toc-link toc-h2" href="#8-hands-on-coding-tasks-src-ch10"><span class="toc-dot" style="background:#06b6d4"></span>8. Hands-on Coding Tasks</a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section class="note-card accent-cyan" id="1-returning-an-optional">
+<h2 class="sec-title"><span class="sec-dot" style="background:#06b6d4"></span>1. Returning an <code>Optional</code></h2>
+<p>Think of <code>Optional&lt;T&gt;</code> as a box that either contains a value or is empty—Java's explicit way to express "no answer / not applicable" instead of returning ambiguous <code>null</code>. (Note: <code>java.util.stream</code> is completely unrelated to <code>java.io</code> streams in Ch 14.)</p>
+
+<h3 id="creating-an-optional">Creating &amp; Reading an <code>Optional</code></h3>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-warn">EXCEPTION</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">public static Optional&lt;Double&gt; average(int… scores) {
+   if (scores.length == 0) return Optional.empty();
+   int sum = 0;
+   for (int score: scores) sum += score;
+   return Optional.of((double) sum / scores.length);
+}
+
+System.out.println(average(90, 100)); // Optional[95.0]
+System.out.println(average());        // Optional.empty
+
+Optional&lt;Double&gt; opt = average(90, 100);
+opt.ifPresent(System.out::println);   // 95.0
+
+Optional&lt;Double&gt; empty = average();
+System.out.println(empty.get());      // NoSuchElementException
+
+Optional o = Optional.ofNullable(value); // empty() if null, else of(value)</code></pre>
+</div>
+
+<h4>Table 10.1 — Common <code>Optional</code> Instance Methods</h4>
+<div class="table-wrap"><table>
+  <thead><tr><th>Method</th><th>When Empty</th><th>When Value Present</th></tr></thead>
+  <tbody>
+    <tr><td><code>get()</code></td><td>Throws <code>NoSuchElementException</code></td><td>Returns value</td></tr>
+    <tr><td><code>ifPresent(Consumer c)</code></td><td>Does nothing</td><td>Calls <code>Consumer</code> with value</td></tr>
+    <tr><td><code>isPresent()</code></td><td><code>false</code></td><td><code>true</code></td></tr>
+    <tr><td><code>orElse(T other)</code></td><td>Returns <code>other</code></td><td>Returns value</td></tr>
+    <tr><td><code>orElseGet(Supplier s)</code></td><td>Calls <code>Supplier</code> &amp; returns result</td><td>Returns value</td></tr>
+    <tr><td><code>orElseThrow()</code></td><td>Throws <code>NoSuchElementException</code></td><td>Returns value</td></tr>
+    <tr><td><code>orElseThrow(Supplier s)</code></td><td>Throws exception from <code>Supplier</code></td><td>Returns value</td></tr>
+  </tbody>
+</table></div>
+
+<h3 id="empty-optional">Dealing with an Empty <code>Optional</code></h3>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-err">DOES NOT COMPILE</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">Optional&lt;Double&gt; opt = average();
+System.out.println(opt.orElse(Double.NaN));              // NaN
+System.out.println(opt.orElseGet(() -&gt; Math.random()));  // random double
+System.out.println(opt.orElseThrow());                   // NoSuchElementException
+System.out.println(opt.orElseThrow(() -&gt; new IllegalStateException())); // custom exception
+
+System.out.println(opt.orElseGet(() -&gt; new IllegalStateException())); // DOES NOT COMPILE</code></pre>
+</div>
+<p><code>orElseGet()</code> expects a <code>Supplier&lt;Double&gt;</code> matching the <code>Optional&lt;Double&gt;</code> type — use <code>orElseThrow()</code> to supply an exception (without writing the <code>throw</code> keyword!).</p>
+</section>
+
+<section class="note-card accent-violet" id="2-stream-pipeline-and-sources">
+<h2 class="sec-title"><span class="sec-dot" style="background:#8b5cf6"></span>2. Stream Pipeline &amp; Sources</h2>
+<p>A <strong>stream pipeline</strong> works like a factory assembly line with three parts and <strong>lazy evaluation</strong> (nothing runs until the terminal operation kicks it off):</p>
+<ol>
+  <li><strong>Source:</strong> Where the data comes from (finite or infinite).</li>
+  <li><strong>Intermediate operations (0+):</strong> Transform the stream into another stream lazily.</li>
+  <li><strong>Terminal operation (1):</strong> Triggers execution and produces a result. The stream cannot be reused afterward!</li>
+</ol>
+
+<h4>Table 10.2 — Intermediate vs. Terminal Operations</h4>
+<div class="table-wrap"><table>
+  <thead><tr><th>Scenario</th><th>Intermediate</th><th>Terminal</th></tr></thead>
+  <tbody>
+    <tr><td>Required for a useful pipeline?</td><td>No</td><td><strong>Yes</strong></td></tr>
+    <tr><td>Can appear multiple times?</td><td><strong>Yes</strong></td><td>No</td></tr>
+    <tr><td>Returns a stream type?</td><td><strong>Yes</strong></td><td>No</td></tr>
+    <tr><td>Executed immediately on call?</td><td>No (lazy!)</td><td><strong>Yes</strong></td></tr>
+    <tr><td>Stream still valid afterward?</td><td>Yes</td><td><strong>No</strong></td></tr>
+  </tbody>
+</table></div>
+
+<h3 id="creating-stream-sources">Table 10.3 — Creating Stream Sources</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Method</th><th>Finite / Infinite?</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>Stream.empty()</code></td><td>Finite</td><td>0 elements</td></tr>
+    <tr><td><code>Stream.of(varargs)</code></td><td>Finite</td><td>Listed elements</td></tr>
+    <tr><td><code>coll.stream()</code></td><td>Finite</td><td>From any <code>Collection</code></td></tr>
+    <tr><td><code>coll.parallelStream()</code></td><td>Finite</td><td>Parallel processing from <code>Collection</code></td></tr>
+    <tr><td><code>Stream.generate(supplier)</code></td><td>Infinite</td><td>Calls <code>Supplier</code> on demand</td></tr>
+    <tr><td><code>Stream.iterate(seed, op)</code></td><td>Infinite</td><td>Applies <code>UnaryOperator</code> repeatedly</td></tr>
+    <tr><td><code>Stream.iterate(seed, pred, op)</code></td><td>Finite or infinite</td><td>Stops when <code>Predicate</code> returns <code>false</code></td></tr>
+  </tbody>
+</table></div>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">Stream&lt;Double&gt; randoms = Stream.generate(Math::random);
+Stream&lt;Integer&gt; oddNumbers = Stream.iterate(1, n -&gt; n + 2);
+Stream&lt;Integer&gt; oddUnder100 = Stream.iterate(1, n -&gt; n &lt; 100, n -&gt; n + 2);
+// Printing a stream reference prints e.g. java.util.stream.ReferencePipeline$3@4517d9a3</code></pre>
+</div>
+</section>
+
+<section class="note-card accent-emerald" id="3-terminal-operations">
+<h2 class="sec-title"><span class="sec-dot" style="background:#10b981"></span>3. Common Terminal Operations</h2>
+<p><strong>Reductions</strong> combine all stream elements into a single primitive or object (<code>count</code>, <code>min</code>, <code>max</code>, <code>reduce</code>, <code>collect</code>).</p>
+
+<h4>Table 10.4 — Terminal Stream Operations</h4>
+<div class="table-wrap"><table>
+  <thead><tr><th>Method</th><th>On Infinite Stream</th><th>Return Type</th><th>Reduction?</th></tr></thead>
+  <tbody>
+    <tr><td><code>count()</code></td><td>Does not terminate</td><td><code>long</code></td><td>Yes</td></tr>
+    <tr><td><code>min()</code> / <code>max()</code></td><td>Does not terminate</td><td><code>Optional&lt;T&gt;</code></td><td>Yes</td></tr>
+    <tr><td><code>findAny()</code> / <code>findFirst()</code></td><td><strong>Terminates</strong></td><td><code>Optional&lt;T&gt;</code></td><td>No</td></tr>
+    <tr><td><code>allMatch()</code> / <code>anyMatch()</code> / <code>noneMatch()</code></td><td>Sometimes terminates</td><td><code>boolean</code></td><td>No</td></tr>
+    <tr><td><code>forEach()</code></td><td>Does not terminate</td><td><code>void</code></td><td>No</td></tr>
+    <tr><td><code>reduce()</code></td><td>Does not terminate</td><td>Varies</td><td>Yes</td></tr>
+    <tr><td><code>collect()</code></td><td>Does not terminate</td><td>Varies</td><td>Yes</td></tr>
+  </tbody>
+</table></div>
+<p><em>Trap:</em> You cannot use an enhanced <code>for (Integer i : stream) {}</code> loop — <code>Stream</code> does not implement <code>Iterable</code>!</p>
+
+<h3 id="reducing">Reducing (All 3 Overloads)</h3>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">// 1. Identity + accumulator
+String word = Stream.of(&quot;w&quot;, &quot;o&quot;, &quot;l&quot;, &quot;f&quot;).reduce(&quot;&quot;, String::concat); // wolf
+int prod = Stream.of(3, 5, 6).reduce(1, (a, b) -&gt; a * b);              // 90
+
+// 2. No identity -&gt; returns Optional&lt;T&gt;
+BinaryOperator&lt;Integer&gt; op = (a, b) -&gt; a * b;
+Stream.&lt;Integer&gt;empty().reduce(op).ifPresent(System.out::println);     // (nothing)
+Stream.of(3).reduce(op).ifPresent(System.out::println);                // 3
+
+// 3. Identity + accumulator + combiner (mixed types &amp; parallel streams)
+int len = Stream.of(&quot;w&quot;, &quot;o&quot;, &quot;l&quot;, &quot;f!&quot;)
+   .reduce(0, (i, s) -&gt; i + s.length(), (a, b) -&gt; a + b);              // 5</code></pre>
+</div>
+
+<h3 id="collecting-custom">Collecting (Mutable Reduction — 3-Arg Form)</h3>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">StringBuilder word = Stream.of(&quot;w&quot;, &quot;o&quot;, &quot;l&quot;, &quot;f&quot;).collect(
+   StringBuilder::new, StringBuilder::append, StringBuilder::append); // wolf
+
+TreeSet&lt;String&gt; set = Stream.of(&quot;w&quot;, &quot;o&quot;, &quot;l&quot;, &quot;f&quot;).collect(
+   TreeSet::new, TreeSet::add, TreeSet::addAll);                      // [f, l, o, w]</code></pre>
+</div>
+</section>
+
+<section class="note-card accent-amber" id="4-intermediate-operations">
+<h2 class="sec-title"><span class="sec-dot" style="background:#f59e0b"></span>4. Common Intermediate Operations</h2>
+<ul>
+  <li><strong><code>filter(Predicate)</code>:</strong> Keeps elements matching predicate.</li>
+  <li><strong><code>distinct()</code>:</strong> Removes duplicates using <code>equals()</code>.</li>
+  <li><strong><code>skip(long n)</code> / <code>limit(long max)</code>:</strong> Slices stream (and can make infinite streams finite!).</li>
+  <li><strong><code>map(Function)</code>:</strong> 1-to-1 transform (don't confuse with <code>Map</code> interface!).</li>
+  <li><strong><code>flatMap(Function&lt;T, Stream&lt;R&gt;&gt;)</code>:</strong> Flattens nested streams and drops empty collections. (Use <code>Stream.concat(s1, s2)</code> for two streams.)</li>
+  <li><strong><code>sorted()</code> / <code>sorted(Comparator)</code>:</strong> Natural or custom sort. <em>Trap:</em> <code>s.sorted(Comparator::reverseOrder)</code> fails to compile because <code>reverseOrder()</code> is a 0-arg <code>Supplier&lt;Comparator&gt;</code>, not a <code>Comparator</code>!</li>
+  <li><strong><code>peek(Consumer)</code>:</strong> Debugging spy that returns the stream unchanged (avoid mutating state inside <code>peek()</code>!).</li>
+</ul>
+
+<h3 id="putting-pipeline-together">Putting Together the Pipeline</h3>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">var list = List.of(&quot;Toby&quot;, &quot;Anna&quot;, &quot;Leroy&quot;, &quot;Alex&quot;);
+list.stream()
+   .filter(n -&gt; n.length() == 4)
+   .sorted()
+   .limit(2)
+   .forEach(System.out::println); // Alex, Anna
+
+// Infinite stream order matters!
+Stream.generate(() -&gt; &quot;Elsa&quot;).filter(n -&gt; n.length() == 4).sorted().limit(2); // HANGS!
+Stream.generate(() -&gt; &quot;Elsa&quot;).filter(n -&gt; n.length() == 4).limit(2).sorted(); // OK: Elsa, Elsa</code></pre>
+</div>
+</section>
+
+<section class="note-card accent-rose" id="5-primitive-streams">
+<h2 class="sec-title"><span class="sec-dot" style="background:#f43f5e"></span>5. Working with Primitive Streams</h2>
+<p>Three primitive stream interfaces avoid boxing overhead: <strong><code>IntStream</code></strong> (<code>int, short, byte, char</code>), <strong><code>LongStream</code></strong> (<code>long</code>), and <strong><code>DoubleStream</code></strong> (<code>double, float</code>).</p>
+
+<h4>Table 10.5 — Key Primitive Stream Methods</h4>
+<div class="table-wrap"><table>
+  <thead><tr><th>Method</th><th>Streams</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>average()</code></td><td>All 3</td><td>Returns <code>OptionalDouble</code></td></tr>
+    <tr><td><code>sum()</code></td><td>All 3</td><td>Returns <code>int</code> / <code>long</code> / <code>double</code> (0 if empty, no Optional!)</td></tr>
+    <tr><td><code>min()</code> / <code>max()</code></td><td>All 3</td><td>Returns <code>OptionalInt</code> / <code>OptionalLong</code> / <code>OptionalDouble</code></td></tr>
+    <tr><td><code>boxed()</code></td><td>All 3</td><td>Returns <code>Stream&lt;Integer/Long/Double&gt;</code></td></tr>
+    <tr><td><code>range(a, b)</code></td><td>Int / Long</td><td><code>a</code> inclusive to <code>b</code> <strong>exclusive</strong></td></tr>
+    <tr><td><code>rangeClosed(a, b)</code></td><td>Int / Long</td><td><code>a</code> inclusive to <code>b</code> <strong>inclusive</strong></td></tr>
+    <tr><td><code>summaryStatistics()</code></td><td>All 3</td><td><code>getCount()</code>, <code>getAverage()</code>, <code>getSum()</code>, <code>getMin()</code>, <code>getMax()</code> in one pass</td></tr>
+  </tbody>
+</table></div>
+
+<h3 id="mapping-between-streams">Tables 10.6 &amp; 10.7 — Mapping Between Stream Types</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Source</th><th>→ <code>Stream</code></th><th>→ <code>DoubleStream</code></th><th>→ <code>IntStream</code></th><th>→ <code>LongStream</code></th></tr></thead>
+  <tbody>
+    <tr><td><code>Stream&lt;T&gt;</code></td><td><code>map()</code></td><td><code>mapToDouble()</code></td><td><code>mapToInt()</code></td><td><code>mapToLong()</code></td></tr>
+    <tr><td><code>DoubleStream</code></td><td><code>mapToObj()</code></td><td><code>map()</code></td><td><code>mapToInt()</code></td><td><code>mapToLong()</code></td></tr>
+    <tr><td><code>IntStream</code></td><td><code>mapToObj()</code></td><td><code>mapToDouble()</code></td><td><code>map()</code></td><td><code>mapToLong()</code></td></tr>
+    <tr><td><code>LongStream</code></td><td><code>mapToObj()</code></td><td><code>mapToDouble()</code></td><td><code>mapToInt()</code></td><td><code>map()</code></td></tr>
+  </tbody>
+</table></div>
+<p><em>Shortcut rule for Table 10.7:</em> same type → <code>*UnaryOperator</code>; to object → drop <code>To</code> (<code>IntFunction&lt;R&gt;</code>); from object → <code>To*Function&lt;T&gt;</code>; primitive → different primitive → <code>AToBFunction</code>.</p>
+
+<h3 id="primitive-optionals-stats">Table 10.8 — Primitive Optionals &amp; Summary Statistics</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Aspect</th><th><code>OptionalDouble</code></th><th><code>OptionalInt</code></th><th><code>OptionalLong</code></th></tr></thead>
+  <tbody>
+    <tr><td>Get primitive</td><td><code>getAsDouble()</code></td><td><code>getAsInt()</code></td><td><code>getAsLong()</code></td></tr>
+    <tr><td><code>orElseGet()</code> arg</td><td><code>DoubleSupplier</code></td><td><code>IntSupplier</code></td><td><code>LongSupplier</code></td></tr>
+    <tr><td><code>sum()</code> return</td><td><code>double</code></td><td><code>int</code></td><td><code>long</code></td></tr>
+    <tr><td><code>average()</code> return</td><td><code>OptionalDouble</code></td><td><code>OptionalDouble</code></td><td><code>OptionalDouble</code></td></tr>
+  </tbody>
+</table></div>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">private static int range(IntStream ints) {
+   IntSummaryStatistics stats = ints.summaryStatistics();
+   if (stats.getCount() == 0) throw new RuntimeException();
+   return stats.getMax() - stats.getMin();
+}</code></pre>
+</div>
+</section>
+
+<section class="note-card accent-sky" id="6-advanced-concepts">
+<h2 class="sec-title"><span class="sec-dot" style="background:#38bdf8"></span>6. Advanced Stream Pipeline Concepts</h2>
+<p><strong>Lazy link to underlying data:</strong> creating <code>var stream = cats.stream();</code> does <em>not</em> snapshot <code>cats</code>. Adding <code>"KC"</code> before calling <code>stream.count()</code> returns <code>3</code>, not <code>2</code>!</p>
+
+<h3 id="chaining-optionals">Chaining <code>Optional</code>s (Table 10.9)</h3>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">optional.map(n -&gt; &quot;&quot; + n)
+   .filter(s -&gt; s.length() == 3)
+   .ifPresent(System.out::println);
+
+// Use flatMap when the mapper already returns Optional&lt;R&gt;
+Optional&lt;Integer&gt; result = optional.flatMap(ChainingOptionals::calculator);</code></pre>
+</div>
+
+<div class="callout callout-real">
+  <div class="callout-icon">🚀</div>
+  <div class="callout-body">
+    <p><strong>Checked exceptions &amp; functional interfaces:</strong> Built-in interfaces like <code>Supplier</code> don't declare checked exceptions, so <code>Supplier&lt;List&lt;String&gt;&gt; s = ExceptionCaseStudy::create;</code> fails if <code>create()</code> throws <code>IOException</code>. Wrap it in a helper method that catches and rethrows as unchecked <code>RuntimeException</code>.</p>
+  </div>
+</div>
+
+<h3 id="collectors-grouping">Collectors, Grouping, Partitioning &amp; Teeing (Table 10.10)</h3>
+<div class="code-wrap">
+  <div class="code-bar">
+    <div class="code-bar-left"><span class="code-lang">JAVA</span><span class="code-badge badge-warn">EXCEPTION</span></div>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code class="language-java">// Basic collectors
+String joined = Stream.of(&quot;lions&quot;, &quot;tigers&quot;, &quot;bears&quot;).collect(Collectors.joining(&quot;, &quot;));
+Double avgLen = Stream.of(&quot;lions&quot;, &quot;tigers&quot;, &quot;bears&quot;).collect(Collectors.averagingInt(String::length));
+
+// Mutable vs immutable list
+List&lt;String&gt; mutableList = ohMy1.collect(Collectors.toList()); // add() works
+List&lt;String&gt; immutableList = ohMy2.toList();                  // add() throws UnsupportedOperationException!
+
+// toMap with duplicate-key merge &amp; TreeMap supplier
+TreeMap&lt;Integer, String&gt; map = Stream.of(&quot;lions&quot;, &quot;tigers&quot;, &quot;bears&quot;).collect(
+   Collectors.toMap(String::length, k -&gt; k, (s1, s2) -&gt; s1 + &quot;,&quot; + s2, TreeMap::new));
+
+// groupingBy (no null keys!)
+Map&lt;Integer, Set&lt;String&gt;&gt; byLen = Stream.of(&quot;lions&quot;, &quot;tigers&quot;, &quot;bears&quot;).collect(
+   Collectors.groupingBy(String::length, Collectors.toSet()));
+
+// partitioningBy (ALWAYS has BOTH true &amp; false keys!)
+Map&lt;Boolean, List&lt;String&gt;&gt; part = Stream.of(&quot;lions&quot;, &quot;tigers&quot;, &quot;bears&quot;).collect(
+   Collectors.partitioningBy(s -&gt; s.length() &lt;= 7)); // {false=[], true=[lions, tigers, bears]}
+
+// groupingBy + mapping + minBy
+var complex = Stream.of(&quot;lions&quot;, &quot;tigers&quot;, &quot;bears&quot;).collect(
+   Collectors.groupingBy(String::length,
+      Collectors.mapping(s -&gt; s.charAt(0), Collectors.minBy((a, b) -&gt; a - b))));
+// {5=Optional[b], 6=Optional[t]}
+
+// teeing() — combine two collectors in ONE pass
+record Separations(String spaceSeparated, String commaSeparated) {}
+Separations result = List.of(&quot;x&quot;, &quot;y&quot;, &quot;z&quot;).stream().collect(
+   Collectors.teeing(Collectors.joining(&quot; &quot;), Collectors.joining(&quot;,&quot;),
+      (s, c) -&gt; new Separations(s, c)));</code></pre>
+</div>
+
+<h3 id="spliterator">Table 10.11 — Using a <code>Spliterator</code></h3>
+<ul>
+  <li><code>Spliterator&lt;T&gt; trySplit()</code> — splits roughly half into a new <code>Spliterator</code> (returns <code>null</code> when unsplittable).</li>
+  <li><code>boolean tryAdvance(Consumer&lt;T&gt; c)</code> — processes one element if available (safe on infinite streams!).</li>
+  <li><code>void forEachRemaining(Consumer&lt;T&gt; c)</code> — processes all remaining elements (hangs on infinite streams!).</li>
+</ul>
+</section>
+
+<section class="note-card accent-emerald" id="7-quick-interview-takeaways">
+<h2 class="sec-title"><span class="sec-dot" style="background:#10b981"></span>7. Quick Interview Takeaways</h2>
+<ul>
+  <li><strong><code>Optional</code>:</strong> Use <code>ofNullable()</code> for possibly-null values; prefer <code>ifPresent</code>, <code>orElse</code>, <code>orElseGet</code>, <code>orElseThrow</code>, <code>map</code>, <code>filter</code>, and <code>flatMap</code> over raw <code>get()</code>.</li>
+  <li><strong>Lazy &amp; single-use:</strong> Intermediate ops don't run until a terminal op executes; once terminated, a stream cannot be reused (and <code>for-each</code> loops don't work on streams).</li>
+  <li><strong><code>flatMap()</code> vs <code>map()</code>:</strong> <code>map()</code> transforms 1→1; <code>flatMap()</code> transforms 1→many and flattens nested streams/optionals.</li>
+  <li><strong>Primitive streams:</strong> Use <code>IntStream</code>/<code>LongStream</code>/<code>DoubleStream</code> for <code>sum()</code>, <code>average()</code>, <code>range()</code>, <code>rangeClosed()</code>, and <code>summaryStatistics()</code> in a single pass.</li>
+  <li><strong><code>Collectors.toList()</code> vs <code>stream.toList()</code>:</strong> <code>Collectors.toList()</code> is typically mutable; Java 16+ <code>stream.toList()</code> returns an <strong>unmodifiable</strong> list.</li>
+  <li><strong><code>groupingBy</code> vs <code>partitioningBy</code>:</strong> <code>groupingBy</code> creates keys dynamically (no <code>null</code> keys) and allows a custom <code>Map</code> supplier; <code>partitioningBy</code> splits into <code>true</code>/<code>false</code> and <strong>always</strong> includes both keys.</li>
+  <li><strong><code>teeing()</code>:</strong> Run two collectors simultaneously over a single stream pass and merge their results.</li>
+</ul>
+</section>
+
+<section class="note-card accent-cyan" id="8-hands-on-coding-tasks-src-ch10">
+<h2 class="sec-title"><span class="sec-dot" style="background:#06b6d4"></span>8. Hands-on Coding Tasks (<code>src/ch10/</code>)</h2>
+<ol>
+  <li><a href="../src/ch10/Task1_OptionalBasics.java" class="inline-link"><code>Task1_OptionalBasics.java</code></a> — <code>Optional</code> creation, safe unwrapping, <code>orElse*</code>, and <code>map</code>/<code>filter</code>/<code>flatMap</code> chaining.</li>
+  <li><a href="../src/ch10/Task2_StreamSourcesAndTerminalOps.java" class="inline-link"><code>Task2_StreamSourcesAndTerminalOps.java</code></a> — Finite/infinite sources, 3-arg <code>iterate</code>, <code>min</code>/<code>max</code>, <code>findAny</code>, <code>*Match</code>.</li>
+  <li><a href="../src/ch10/Task3_ReduceAndCollect.java" class="inline-link"><code>Task3_ReduceAndCollect.java</code></a> — All 3 <code>reduce()</code> overloads and 3-arg mutable <code>collect()</code>.</li>
+  <li><a href="../src/ch10/Task4_IntermediateOpsAndPipeline.java" class="inline-link"><code>Task4_IntermediateOpsAndPipeline.java</code></a> — <code>filter</code>, <code>distinct</code>, <code>skip</code>, <code>limit</code>, <code>map</code>, <code>flatMap</code>, <code>concat</code>, <code>sorted</code>, lazy evaluation.</li>
+  <li><a href="../src/ch10/Task5_PrimitiveStreamsAndStats.java" class="inline-link"><code>Task5_PrimitiveStreamsAndStats.java</code></a> — <code>IntStream</code>/<code>LongStream</code>/<code>DoubleStream</code>, <code>range</code>/<code>rangeClosed</code>, <code>boxed</code>, <code>summaryStatistics()</code>.</li>
+  <li><a href="../src/ch10/Task6_CollectorsAndSpliterator.java" class="inline-link"><code>Task6_CollectorsAndSpliterator.java</code></a> — <code>joining</code>, <code>toMap</code>, <code>groupingBy</code>, <code>partitioningBy</code>, <code>teeing</code>, and <code>Spliterator</code>.</li>
+</ol>
+</section>
+
+      <div class="footer-nav">
+        <div><a class="nav-btn" href="ch09-collections-and-generics.html">← Chapter 9: Collections &amp; Generics</a></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="nav-btn" href="../quizzes/ch10-streams-quiz.html">Take Chapter 10 Quiz</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="mobile-fab" aria-label="Quick navigation">
+    <button class="fab-btn" id="fabToc" type="button" aria-label="Open table of contents">☰ TOC</button>
+    <button class="fab-btn" id="fabTop" type="button" aria-label="Back to top">↑ Top</button>
+  </div>
+  <script>
+    // Theme toggle (persisted)
+    const root = document.documentElement;
+    const toggleBtn = document.getElementById("themeToggle");
+    function applyTheme(theme) {
+      root.setAttribute("data-theme", theme);
+      toggleBtn.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+      try { localStorage.setItem("ocp-notes-theme", theme); } catch {}
+    }
+    try {
+      const saved = localStorage.getItem("ocp-notes-theme");
+      if (saved === "light" || saved === "dark") applyTheme(saved);
+    } catch {}
+    toggleBtn.addEventListener("click", () => {
+      applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    // Copy button
+    function copyCode(btn) {
+      const code = btn.closest(".code-wrap").querySelector("pre code").textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = old), 1200);
+      });
+    }
+
+    // Lightweight Java syntax highlighter (safe single-pass regex)
+    const JAVA_TOKEN_RE = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*|@\w+|"{3}[\s\S]*?"{3}|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:public|private|protected|static|final|void|return|if|else|for|while|new|class|interface|enum|record|package|import|throws|throw|try|catch|default|abstract|extends|implements|super|this|boolean|byte|short|int|long|float|double|char|var|true|false|null)\b|\b(?:String|StringBuilder|Object|Arrays|Math|Integer|Long|Double|Boolean|Character|List|ArrayList|Set|TreeSet|Map|HashMap|TreeMap|Entry|Collection|Collectors|Optional|OptionalInt|OptionalLong|OptionalDouble|Stream|IntStream|LongStream|DoubleStream|IntSummaryStatistics|Spliterator|Supplier|Consumer|Predicate|Function|BinaryOperator|Comparator|IOException|RuntimeException|IllegalStateException|NoSuchElementException|UnsupportedOperationException|System|Separations|ChainingOptionals)\b|\b\d+(?:[._]\d+)*[LlFfDd]?\b)/g;
+
+    function highlightJavaBlock(el) {
+      const src = el.textContent;
+      const highlighted = highlightText(src);
+      el.innerHTML = highlighted.replace(/(^|\n)([ \t]*<span class="tok-num">\d+<\/span>:\s*)/g, '$1<span class="tok-ln">$2</span>');
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function highlightText(text) {
+      let out = "";
+      let last = 0;
+      JAVA_TOKEN_RE.lastIndex = 0;
+      let m;
+      while ((m = JAVA_TOKEN_RE.exec(text)) !== null) {
+        out += escapeHtml(text.slice(last, m.index));
+        const tok = m[0];
+        let cls = "tok-kw";
+        if (tok.startsWith("//") || tok.startsWith("/*")) cls = "tok-cmt";
+        else if (tok.startsWith('"') || tok.startsWith("'")) cls = "tok-str";
+        else if (/^\d/.test(tok)) cls = "tok-num";
+        else if (/^[A-Z]/.test(tok)) cls = "tok-type";
+        out += `<span class="${cls}">${escapeHtml(tok)}</span>`;
+        last = m.index + tok.length;
+      }
+      out += escapeHtml(text.slice(last));
+      return out;
+    }
+
+    document.querySelectorAll("code.language-java").forEach(highlightJavaBlock);
+
+    // Mobile collapsible TOC & floating quick actions
+    const sidebarEl = document.querySelector(".sidebar");
+    const tocToggleBtn = document.getElementById("tocToggle");
+    function setTocOpen(open) {
+      if (!sidebarEl || !tocToggleBtn) return;
+      sidebarEl.classList.toggle("open", open);
+      tocToggleBtn.setAttribute("aria-expanded", String(open));
+      tocToggleBtn.textContent = open ? "Hide ▴" : "Menu ▾";
+    }
+    if (tocToggleBtn) {
+      tocToggleBtn.addEventListener("click", () => {
+        setTocOpen(!sidebarEl.classList.contains("open"));
+      });
+    }
+    document.querySelectorAll(".toc-link").forEach(link => {
+      link.addEventListener("click", () => {
+        if (window.innerWidth <= 900) setTocOpen(false);
+      });
+    });
+    const fabToc = document.getElementById("fabToc");
+    const fabTop = document.getElementById("fabTop");
+    if (fabToc) {
+      fabToc.addEventListener("click", () => {
+        setTocOpen(true);
+        sidebarEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+    if (fabTop) {
+      fabTop.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    // Scroll spy for sidebar TOC
+    const tocLinks = [...document.querySelectorAll(".toc-link")];
+    const sections = tocLinks
+      .map(a => document.querySelector(a.getAttribute("href")))
+      .filter(Boolean);
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          tocLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id));
+        }
+      });
+    }, { rootMargin: "-15% 0px -75% 0px" });
+    sections.forEach(sec => io.observe(sec));
+  </script>
+</body>
+</html>
